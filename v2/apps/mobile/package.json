@@ -1,6 +1,6 @@
 {
   "name": "bac-express-mobile-lab",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "main": "index.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "node ../../packages/learning-engine/guided-rescue.test.mjs && node ../../packages/learning-engine/course-first.test.mjs && node ../../packages/learning-engine/chapter-lock.test.mjs && node ../../packages/learning-engine/chapter-autopilot.test.mjs && node ../../packages/learning-engine/extended-repair.test.mjs && node ../../packages/learning-engine/exam-media.test.mjs && node ../../packages/contracts/ai-bridge-v1.test.mjs && node ../../services/ai/coach-gateway.test.mjs && node ../../packages/learning-engine/learning-loop.test.mjs && node ../../packages/contracts/ai-bridge-v2.test.mjs",
+    "test": "node ../../packages/learning-engine/guided-rescue.test.mjs && node ../../packages/learning-engine/course-first.test.mjs && node ../../packages/learning-engine/chapter-lock.test.mjs && node ../../packages/learning-engine/chapter-autopilot.test.mjs && node ../../packages/learning-engine/extended-repair.test.mjs && node ../../packages/learning-engine/exam-media.test.mjs && node ../../packages/contracts/ai-bridge-v1.test.mjs && node ../../services/ai/coach-gateway.test.mjs && node ../../packages/learning-engine/learning-loop.test.mjs && node ../../packages/contracts/ai-bridge-v2.test.mjs && node ../../packages/contracts/manual-bridge.test.mjs && node ../../packages/learning-engine/reasoning-replay.test.mjs && node src/fsrs-shadow.test.mjs",
     "phone": "expo start --go"
   },
   "dependencies": {
@@ -22,6 +22,7 @@
     "expo-sqlite": "~16.0.0",
     "expo-status-bar": "~3.0.0",
     "react-native-safe-area-context": "~5.6.0",
-    "expo-system-ui": "~6.0.0"
+    "expo-system-ui": "~6.0.0",
+    "ts-fsrs": "5.4.1"
   }
 }
