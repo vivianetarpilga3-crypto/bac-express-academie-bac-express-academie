@@ -1,0 +1,16 @@
+name: AI Bridge calibration checks
+on:
+  push:
+    branches: [test/mobile-0.11-bridge-calibration]
+permissions:
+  contents: read
+jobs:
+  validator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node v2/packages/contracts/calibration-validator.test.mjs
+      - run: node v2/packages/contracts/manual-bridge.test.mjs

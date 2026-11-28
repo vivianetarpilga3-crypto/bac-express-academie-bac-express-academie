@@ -1,7 +1,8 @@
 import {lookup,confirmContext} from "../learning-engine/chapter-lock.mjs";
 import {beginManual,manualPrompt,finishManual} from "./manual-bridge.mjs";
+import {referencesFor,justificationFor} from "./calibration-validator.mjs";
 const make=id=>{const t=lookup(id);return {contextRevision:2,lockedContext:confirmContext({topic:id,subject:t.subject,chapter:t.chapter,point:t.point,session:2027,confirmed:true,method:"selection"})}};
-const s=make("tangent"),p=beginManual(s,{requestId:"manual-1",mediaId:"tangent"},1000),r=JSON.stringify({schema_version:"2.0",request_id:"manual-1",checkpoint:"tangent",explanation:"Compare les variations horizontale et verticale sur la tangente.",suggested_error:null});
+const s=make("tangent"),p=beginManual(s,{requestId:"manual-1",mediaId:"tangent"},1000),refs=referencesFor(p.exchange).filter(x=>x.path.startsWith("/object/")).slice(0,2),r=JSON.stringify({schema_version:"2.0",request_id:"manual-1",checkpoint:"tangent",explanation:"Compare les variations horizontale et verticale sur la tangente.",suggested_error:null,object_kind:"graph",references:refs,justification:justificationFor(refs)});
 let count=0;function test(n,f){if(!f())throw Error(n);count++}const reject=f=>{try{f();return false}catch{return true}};
 test("graph exported",()=>p.exchange.object.series.length===2);
 test("prompt names scope",()=>manualPrompt(p).includes("tangent")&&manualPrompt(p).includes("suggested_error=null"));
@@ -15,4 +16,6 @@ test("wrong subject",()=>reject(()=>finishManual(make("velocity"),p,r,2000)));
 test("no future media",()=>reject(()=>beginManual(make("velocity"),{requestId:"q",mediaId:"speed"},1000)));
 test("no python without confirmation",()=>reject(()=>beginManual(make("arith"),{requestId:"q",mediaId:"python-threshold"},1000)));
 test("no raw input fields",()=>!Object.hasOwn(p.exchange,"raw"));
+test("accept audit exact",()=>finishManual(s,p,r,2000).audit.raw===r);
+test("reject audit exact",()=>{try{finishManual(s,p,"{}",2000);return false}catch(e){return e.audit.raw==="{}"&&e.audit.decision==="reject"}});
 console.log(count+" manual bridge tests passed");
