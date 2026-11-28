@@ -1,0 +1,24 @@
+name: Mobile 0.3 checks
+on:
+  pull_request:
+    branches: [feature/v5-mobile-rescue-autopilot]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node v2/packages/learning-engine/guided-rescue.test.mjs
+      - run: npm install --no-audit --no-fund
+        working-directory: v2/apps/mobile
+      - run: npx expo install --check
+        working-directory: v2/apps/mobile
+      - run: npx expo export --platform ios --output-dir dist-ios
+        working-directory: v2/apps/mobile
+      - run: npx expo export --platform android --output-dir dist-android
+        working-directory: v2/apps/mobile
