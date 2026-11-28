@@ -3,10 +3,11 @@ import {View,Text,Pressable,TextInput,Image,Linking,Platform} from 'react-native
 import * as ImagePicker from 'expo-image-picker';
 import ExamMedia from './ExamMedia';
 import LearningLoop from './LearningLoop';
+import ManualBridge from './ManualBridge';
 import {mediaFor} from '../../../packages/learning-engine/exam-media.mjs';
 import {CATALOG,SUBJECTS,MODES,lookup,confirmContext,lockedPlan,coach,gradePractice,scopedTopics,lockedSubplan} from '../../../packages/learning-engine/chapter-lock.mjs';
 
-export default function ChapterWorkspace({context,onConfirm,onMathRepair,onReview,onStudy,recommendation,onAutoPilot,repairState,attempts=[],stressZero,onStressZero,c,styles,busy,disabled}){
+export default function ChapterWorkspace({context,onConfirm,onMathRepair,onReview,onStudy,recommendation,onAutoPilot,repairState,revision=0,attempts=[],stressZero,onStressZero,c,styles,busy,disabled}){
  const [editing,setEditing]=useState(!context),[subject,setSubject]=useState(null),[chapter,setChapter]=useState(null),[source,setSource]=useState("selection"),[photo,setPhoto]=useState(null),[excerpt,setExcerpt]=useState(""),[mode,setMode]=useState(null),[tone,setTone]=useState("neutral"),[assistant,setAssistant]=useState(false),[reply,setReply]=useState(""),[result,setResult]=useState(null),[writing,setWriting]=useState(""),[method,setMethod]=useState("dissertation"),[marked,setMarked]=useState([]),[copy,setCopy]=useState(null),[errorNote,setErrorNote]=useState(""),[notice,setNotice]=useState(""),[picking,setPicking]=useState(false);
  const gate=useRef(false);const [showOther,setShowOther]=useState(false);
  const text=(v,style={})=><Text style={[styles.text,{color:c.ink},style]}>{v}</Text>;
@@ -61,7 +62,7 @@ export default function ChapterWorkspace({context,onConfirm,onMathRepair,onRevie
  {mode==="practice"&&!p.annale&&muted("Aucune annale vérifiée pour ce point précis : exercice original uniquement.")}
  </>}
  </>)}
- {card(<>{button(assistant?"Fermer l’assistante":"Demander à l’assistante du chapitre",()=>{setAssistant(!assistant);setReply("")})}{assistant&&<>{muted("Aide contextuelle locale, pas une IA conversationnelle.")}{button(tone==="neutral"?"Activer le ton taquin":"Revenir au ton sérieux",()=>{setTone(tone==="neutral"?"fun":"neutral");setReply("")})}{[["rule","Rappelle-moi la règle"],["method","Explique la méthode"],["next","Quelle est la prochaine étape ?"],["error","Je bloque"]].map(([id,title])=>button(title,()=>setReply(coach(context,mode,id,tone)),false,false,id))}{!!reply&&text(reply)}</>}</>)}
+ {card(<>{button(assistant?"Fermer l’assistante":"Demander à l’assistante du chapitre",()=>{setAssistant(!assistant);setReply("")})}{assistant&&<>{muted("Aide contextuelle locale, pas une IA conversationnelle.")}{button(tone==="neutral"?"Activer le ton taquin":"Revenir au ton sérieux",()=>{setTone(tone==="neutral"?"fun":"neutral");setReply("")})}{[["rule","Rappelle-moi la règle"],["method","Explique la méthode"],["next","Quelle est la prochaine étape ?"],["error","Je bloque"]].map(([id,title])=>button(title,()=>setReply(coach(context,mode,id,tone)),false,false,id))}{!!reply&&text(reply)}<ManualBridge key={context.topic+':'+revision} context={context} revision={revision} c={c} styles={styles} busy={busy||disabled}/></>}</>)}
  {button("Choisir un autre parcours du même chapitre",clearMode)}
  </>}</>}
  </>;
