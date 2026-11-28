@@ -23,6 +23,8 @@ test("two delayed successes consolidate",()=>f.repairs.meiose.state==="consolida
 test("original unchanged",()=>s.attempts.length===0&&a.version===0);
 test("journal append",()=>f.events.length===5&&f.attempts.length===4);
 test("no same immediate question",()=>recommend(b,5,"normal",now).itemId!=="s1");
+test("two attempts trigger switch",()=>recommend(c,15,"low",now).skillId!=="meiose");
+test("all skills exhausted recommends pause",()=>{let z=initial();for(const k of SKILLS)for(let i=0;i<2;i++)z=recordAttempt(z,{operationId:k.id+i,skillId:k.id,itemId:k.items[i][0],selected:0,hint:false,now});return recommend(z,15,"low",now)===null});
 test("reopen after failure",()=>recordAttempt(f,{...x,operationId:"5",now:now+5*D}).repairs.meiose.state==="repair");
 test("invalid answer refused",()=>{try{recordAttempt(a,{...x,selected:9});return false}catch{return true}});
 test("state survives serialization",()=>JSON.stringify(summarize(JSON.parse(JSON.stringify(f))))===JSON.stringify(summarize(f)));
