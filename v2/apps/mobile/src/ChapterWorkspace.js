@@ -1,0 +1,64 @@
+import React,{useState,useRef} from 'react';
+import {View,Text,Pressable,TextInput,Image,Linking,Platform} from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import {CATALOG,SUBJECTS,MODES,lookup,confirmContext,lockedPlan,coach,gradePractice} from '../../../packages/learning-engine/chapter-lock.mjs';
+
+export default function ChapterWorkspace({context,onConfirm,onMathRepair,onReview,repairState,c,styles,busy,disabled}){
+ const [editing,setEditing]=useState(!context),[subject,setSubject]=useState(null),[chapter,setChapter]=useState(null),[source,setSource]=useState("selection"),[photo,setPhoto]=useState(null),[excerpt,setExcerpt]=useState(""),[mode,setMode]=useState(null),[tone,setTone]=useState("neutral"),[assistant,setAssistant]=useState(false),[reply,setReply]=useState(""),[result,setResult]=useState(null),[writing,setWriting]=useState(""),[method,setMethod]=useState("dissertation"),[marked,setMarked]=useState([]),[copy,setCopy]=useState(null),[errorNote,setErrorNote]=useState(""),[notice,setNotice]=useState(""),[picking,setPicking]=useState(false);
+ const gate=useRef(false);
+ const text=(v,style={})=><Text style={[styles.text,{color:c.ink},style]}>{v}</Text>;
+ const muted=v=>text(v,{color:c.muted,fontSize:13,lineHeight:19});
+ const heading=v=>text(v,{fontSize:24,lineHeight:30,fontWeight:"800"});
+ const label=v=>text(v,{color:c.violet,fontSize:11,fontWeight:"800",letterSpacing:1.4});
+ const card=children=><View style={[styles.card,{backgroundColor:c.card,borderColor:c.line}]}>{children}</View>;
+ const button=(title,fn,primary=false,off=false,key=title)=><Pressable key={key} accessibilityRole="button" disabled={off||busy||disabled||picking} onPress={fn} style={[styles.btn,{backgroundColor:primary?c.accent:c.sub,borderColor:primary?c.accent:c.line,opacity:off||busy||disabled||picking?0.5:1}]}><Text style={{color:primary?c.onAccent:c.ink,fontWeight:"800",textAlign:"center"}}>{title}</Text></Pressable>;
+ const input=(v,set,placeholder)=><TextInput value={v} onChangeText={set} placeholder={placeholder} placeholderTextColor={c.muted} accessibilityLabel={placeholder} multiline maxLength={2000} style={{color:c.ink,borderWidth:1,borderColor:c.line,borderRadius:12,padding:12,minHeight:90}}/>;
+ const clearMode=()=>{setMode(null);setResult(null);setWriting("");setMarked([]);setCopy(null);setErrorNote("");setReply("");setAssistant(false);setMethod("dissertation")};
+ async function pick(camera,isCopy=false){
+  if(gate.current)return;gate.current=true;setPicking(true);setNotice("");
+  try{
+   if(camera&&Platform.OS!=="web"){const p=await ImagePicker.requestCameraPermissionsAsync();if(!p.granted){setNotice("Caméra refusée : tu peux importer une image ou saisir un extrait.");return}}
+   const options={mediaTypes:["images"],quality:0.7,exif:false,base64:false};
+   const r=await(camera?ImagePicker.launchCameraAsync(options):ImagePicker.launchImageLibraryAsync(options));
+   if(!r.canceled){const a=r.assets[0];if(a.fileSize&&a.fileSize>8*1024*1024){setNotice("Image trop volumineuse (8 Mo max).");return}
+    if(isCopy)setCopy(a.uri);else{setPhoto(a.uri);setSource("photo_manual")}}
+  }catch{setNotice("Capture indisponible sur cet appareil.")}finally{gate.current=false;setPicking(false)}
+ }
+ async function confirm(t){
+  if(gate.current)return;gate.current=true;
+  try{const x=confirmContext({topic:t.id,subject,chapter,point:t.point,session:2027,confirmed:true,method:source});const ok=await onConfirm(x);if(ok){setEditing(false);clearMode();setPhoto(null);setExcerpt("");setNotice("")}}catch(e){setNotice(e.message)}finally{gate.current=false}
+ }
+ function chooseMode(m){clearMode();setMode(m)}
+ const t=context&&lookup(context.topic);
+ const p=t&&mode?lockedPlan(context,mode):null;
+ const preview=uri=><Image source={{uri}} style={{width:"100%",height:190,borderRadius:12}} resizeMode="contain" accessibilityLabel="Aperçu local du document"/>;
+ const chapters=[...new Map(CATALOG.filter(x=>x.subject===subject).map(x=>[x.chapter,x.chapterTitle])).entries()];
+ const isPhilo=t?.subject==="philo";
+ const explanationChecklist=["J’ai identifié le problème et la thèse à partir du texte.","J’ai expliqué les articulations du passage.","J’ai justifié mes interprétations par des mots précis du texte."];
+ const checklist=isPhilo&&method==="explication"?explanationChecklist:p?.exercise?.checklist||[];
+ const reviewMessage=repairState?.state==="review"?"Une vérification différée est programmée.":repairState?.state==="consolidated"?"Deux vérifications différées réussies dans le pilote.":"De nouvelles variantes sont nécessaires.";
+ return <>
+ {!!notice&&card(text(notice))}
+ {editing||!t?<>{label("MON COURS · TERMINALE 2027")}{heading("Montre-moi où tu en es.")}
+ {card(<>{photo&&preview(photo)}{button("Photographier mon cours",()=>pick(true),true)}{button("Importer une image",()=>pick(false))}{button(source==="excerpt_manual"?"Fermer l’extrait":"Coller un extrait",()=>setSource(source==="excerpt_manual"?"selection":"excerpt_manual"))}{source==="excerpt_manual"&&input(excerpt,setExcerpt,"Extrait anonymisé du cours")}{muted("Photo ou extrait : aperçu local, sans analyse IA. Aucun contenu brut n’est conservé. Pour un PDF, colle un extrait. Sélectionne uniquement le point effectivement étudié.")}</>)}
+ {card(<>{label("MATIÈRE")}{SUBJECTS.map(([id,title])=>button(title,()=>{setSubject(id);setChapter(null)},subject===id,false,id))}{subject&&<>{label("CHAPITRE")}{chapters.map(([id,title])=>button(title,()=>setChapter(id),chapter===id,false,id))}</>}{chapter&&<>{label("DERNIER POINT ÉTUDIÉ")}{CATALOG.filter(x=>x.subject===subject&&x.chapter===chapter).map(x=>button(x.point,()=>confirm(x),true,source==="excerpt_manual"&&!excerpt.trim(),x.id))}</>}{muted("Si ton point n’est pas proposé, n’en choisis pas un autre : le corpus est incomplet.")}{context&&button("Conserver mon chapitre actuel",()=>setEditing(false))}</>)}</>
+ :<>{label(SUBJECTS.find(x=>x[0]===t.subject)[1].toUpperCase()+" · "+t.chapterTitle)}{heading(t.point)}
+ {muted("Point d’arrêt confirmé · référence pédagogique originale, pas une synthèse de ton document.")}
+ {!mode?card(<>{heading("Qu’est-ce qu’on travaille ?")}{MODES.map(([id,title])=>button(title,()=>chooseMode(id),id==="understand",false,id))}{button("Changer de cours",()=>{clearMode();setEditing(true);setSubject(null);setChapter(null);setSource("selection")})}</>):<>
+ {card(<>{label(MODES.find(x=>x[0]===mode)[1].toUpperCase())}
+ {mode==="understand"&&<>{heading("L’essentiel")}{text(p.summary)}{text(p.method)}</>}
+ {mode==="memorize"&&<>{heading(isPhilo?"Notions à maîtriser":"Règle à maîtriser")}{text(p.rule)}{text(p.method)}{muted("Les démonstrations non disponibles ne sont pas inventées.")}</>}
+ {mode==="repair"&&<>{heading("Repérer le blocage")}{copy&&preview(copy)}{button("Photographier ma copie",()=>pick(true,true))}{button("Importer ma copie",()=>pick(false,true))}{input(errorNote,setErrorNote,"Quelle étape ou remarque du professeur te bloque ?")}{muted("La copie n’est pas analysée automatiquement. La difficulté reste celle que tu as déclarée ; aucune note ou erreur n’est inventée.")}{text(p.method)}{p.repair==="guided_math"?(repairState?<>{muted(reviewMessage)}{repairState.state==="review"&&button("Vérifier si la révision est prête",onReview,true)}</>:button("Lancer la réparation guidée",()=>onMathRepair(t.id),true,!errorNote.trim())):muted("Pour cette matière, entraînement correctif local et autoévaluation uniquement.")}</>}
+ {(mode==="practice"||(mode==="repair"&&p.repair==="self_report"&&errorNote.trim()))&&<>
+ {p.exercise.kind==="original"?<>{text(p.exercise.prompt,{fontSize:20,fontWeight:"800"})}{p.exercise.choices.map((v,i)=>button(v,()=>setResult(gradePractice(context,mode,i)),false,!!result,"choice"+i))}{result&&<>{heading(result.correct?"Bien joué.":"On reprend.")}{tone==="fun"&&!result.correct&&muted("Le piège a fait son petit show. On reprend calmement.")}{text(result.feedback)}{muted("Exercice original, résultat non compté comme preuve de maîtrise.")}{button("Revoir la règle",()=>{setMode("memorize");setResult(null)})}</>}</>:<>
+ {label("ENTRAÎNEMENT RÉDIGÉ · AUTOÉVALUATION")}{button("Dissertation",()=>{setMethod("dissertation");setWriting("");setMarked([])},method==="dissertation")}{button("Explication de texte",()=>{setMethod("explication");setWriting("");setMarked([])},method==="explication")}
+ {text(method==="dissertation"?p.exercise.prompt:"Prends un passage de ton cours sur la liberté. Explique son problème, sa thèse et les étapes de son argumentation.")}{input(writing,setWriting,"Rédige ton raisonnement ici")}{checklist.map((x,i)=>button((marked.includes(i)?"✓ ":"")+x,()=>setMarked(old=>old.includes(i)?old.filter(n=>n!==i):[...old,i]),marked.includes(i),false,"check"+i))}{muted("Vérification personnelle, sans note IA ni enregistrement du texte.")}</>}
+ {mode==="practice"&&p.annale&&<>{label("ANNALE OFFICIELLE · NON DÉBLOQUÉE")}{text("Bac "+p.annale.session+" · "+p.annale.code+" · question "+p.annale.question)}{muted(p.annale.reason+" "+p.annale.prerequisites+" Aucun exercice d’annale n’est lancé automatiquement.")}</>}
+ {mode==="practice"&&!p.annale&&muted("Aucune annale vérifiée pour ce point précis : exercice original uniquement.")}
+ </>}
+ </>)}
+ {card(<>{button(assistant?"Fermer l’assistante":"Demander à l’assistante du chapitre",()=>{setAssistant(!assistant);setReply("")})}{assistant&&<>{muted("Aide contextuelle locale, pas une IA conversationnelle.")}{button(tone==="neutral"?"Activer le ton taquin":"Revenir au ton sérieux",()=>{setTone(tone==="neutral"?"fun":"neutral");setReply("")})}{[["rule","Rappelle-moi la règle"],["method","Explique la méthode"],["next","Quelle est la prochaine étape ?"],["error","Je bloque"]].map(([id,title])=>button(title,()=>setReply(coach(context,mode,id,tone)),false,false,id))}{!!reply&&text(reply)}</>}</>)}
+ {button("Choisir un autre parcours du même chapitre",clearMode)}
+ </>}</>}
+ </>;
+}
