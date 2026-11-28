@@ -1,0 +1,30 @@
+import {CATALOG,MODES,lookup,confirmContext,lockedPlan,coach,gradePractice} from "./chapter-lock.mjs";
+const names=[];function test(n,f){if(!f())throw Error(n);names.push(n)}
+const make=id=>{const t=lookup(id);return confirmContext({topic:id,subject:t.subject,chapter:t.chapter,point:t.point,session:2027,confirmed:true,method:"selection"})};
+const m=make("power"),v=make("velocity"),a=make("acceleration"),p=make("freedom");
+const rejects=f=>{try{f();return false}catch{return true}};
+test("nine exact checkpoints",()=>CATALOG.length===9);
+test("three subjects",()=>new Set(CATALOG.map(t=>t.subject)).size===3);
+test("subject mismatch",()=>rejects(()=>confirmContext({...v,subject:"maths"})));
+test("chapter mismatch",()=>rejects(()=>confirmContext({...v,chapter:"chemistry"})));
+test("point mismatch",()=>rejects(()=>confirmContext({...v,point:a.point})));
+test("confirmation required",()=>rejects(()=>confirmContext({...m,confirmed:false})));
+test("session mismatch",()=>rejects(()=>confirmContext({...m,session:2028})));
+test("missing topic",()=>rejects(()=>confirmContext({...m,topic:"unknown"})));
+test("four isolated modes",()=>MODES.every(([mode])=>lockedPlan(v,mode).context.topic==="velocity"));
+test("no acceleration in velocity exercise",()=>!lockedPlan(v,"practice").exercise.prompt.includes("aₓ"));
+test("no exercise in summary",()=>!lockedPlan(v,"understand").exercise);
+test("no exercise in formulas",()=>!lockedPlan(v,"memorize").exercise);
+test("no unsupported mode",()=>rejects(()=>lockedPlan(v,"chemistry")));
+test("math practice variant not mastery",()=>gradePractice(m,"practice",1).correct&&!gradePractice(m,"practice",1).masteryEvidence);
+test("physics correction",()=>gradePractice(v,"practice",1).correct&&!gradePractice(v,"practice",0).correct);
+test("philo open not MCQ",()=>lockedPlan(p,"practice").exercise.kind==="open");
+test("no automatic philosophy grade",()=>rejects(()=>gradePractice(p,"practice",0)));
+test("annale gated",()=>lockedPlan(make("geo"),"practice").annale.eligible===false);
+test("no invented physics annale",()=>lockedPlan(v,"practice").annale===null);
+test("coach locked",()=>coach(v,"memorize","rule").includes("dOM"));
+test("coach no fabricated source",()=>!coach(v,"repair","error","fun").includes("ta copie"));
+test("coach unsupported intent",()=>rejects(()=>coach(p,"practice","invent_grade")));
+test("no student content retained",()=>!Object.keys(confirmContext({...m,raw:"private"})).includes("raw"));
+
+console.log(names.length+" chapter-lock tests passed");
