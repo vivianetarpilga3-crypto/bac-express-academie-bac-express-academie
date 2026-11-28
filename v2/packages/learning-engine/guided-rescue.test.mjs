@@ -35,4 +35,5 @@ test("unfinished cannot save",()=>{try{finish(a,begin("power","x"),t);return fal
 test("no repeated review immediately",()=>recommend(c,15,"low",t+D).topic!=="power");
 test("completed topic not recycled",()=>{try{finish(b,run("power","r2"),t);return false}catch{return true}});
 
+test("rescue conflicting replay refused",()=>{try{finish(b,{...f,responses:f.responses.map((r,i)=>i===0?{...r,selected:1}:r)},t);return false}catch{return true}});
 console.log(checks.length+" tests passed");
