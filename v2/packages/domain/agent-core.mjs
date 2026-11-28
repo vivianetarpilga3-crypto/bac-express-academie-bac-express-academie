@@ -45,14 +45,14 @@ export function proposePlan({today,baseVersion,skills,slots}){
  check(Number.isSafeInteger(baseVersion)&&baseVersion>=0,"Invalid base version");
  check(Array.isArray(skills)&&skills.length>=1&&skills.length<=200,"Invalid skills");
  check(Array.isArray(slots)&&slots.length<=14,"Invalid slots");
- const seen=new Set(),days=new Set(),counts=new Map();
+ const seen=new Set(),days=new Set(),slotIds=new Set(),counts=new Map();
  for(const s of skills){
   id(s.id);check(!seen.has(s.id),"Duplicate skill");seen.add(s.id);
   check(typeof s.subject==="string"&&s.subject.length>=1&&s.subject.length<=80,"Invalid subject");
   dateValue(s.examDate);check(Number.isFinite(s.coefficient)&&s.coefficient>0&&s.coefficient<=100,"Invalid coefficient");state(s.evidence);
  }
  for(const slot of slots){
-  id(slot.id);dateValue(slot.date);check(distance(today,slot.date)>=0&&distance(today,slot.date)<=13,"Slot outside horizon");
+  id(slot.id);check(!slotIds.has(slot.id),"Duplicate slot ID");slotIds.add(slot.id);dateValue(slot.date);check(distance(today,slot.date)>=0&&distance(today,slot.date)<=13,"Slot outside horizon");
   check(!days.has(slot.date),"One slot per day in V0");days.add(slot.date);
   check(Number.isInteger(slot.minutes)&&slot.minutes>=10&&slot.minutes<=90,"Invalid minutes");
  }
