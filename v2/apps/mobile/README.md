@@ -1,25 +1,27 @@
-# Mobile 0.7 — P0 Expo Go + Rescue / AutoPilot
-## Lancer sur téléphone
-Sur ordinateur avec Git et Node 22 :
+# Mobile 0.8 — validation P0 sur téléphone
+## Démarrage (ordinateur avec Git et Node 22)
 ```sh
-git clone --branch feature/mobile-0.7-autopilot https://github.com/vivianetarpilga3-crypto/bac-express-academie-bac-express-academie.git
+git clone --branch feature/mobile-0.8-cross-subject-repair https://github.com/vivianetarpilga3-crypto/bac-express-academie-bac-express-academie.git
 cd bac-express-academie-bac-express-academie/v2/apps/mobile
 npm install
 npx expo install --check
 npm test
 npx expo start --go
 ```
-SDK 54 : Expo Go compatible requis. Sur iPhone installer Expo Go via App Store ; Android : https://expo.dev/go. Utiliser le même compte Expo si requis et le même réseau Wi-Fi. Scanner le QR réel de Metro ; aucun QR fictif. En cas d'échec réseau consulter https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/. Ne souscrire aucun service payant.
-## Checklist physique P0 (résultats non encore observés)
-- Appareil, OS, SDK Expo Go, commit, date.
-- Démarrage, caméra/galerie/refus/annulation, aperçu de document fictif.
-- Maths / dérivation / puissance : confirmer puis AutoPilot -> diagnostic -> règle -> exercice guidé -> variante -> enregistrer -> retour.
-- Relancer : mission persistante, pas de révision avant échéance, aucune preuve différée immédiate.
-- Changer vers physique / cinématique / vitesse : AutoPilot propose un exercice vitesse, jamais accélération ou une révision maths arrivée à échéance.
-- Philosophie / rêve et avenir / II : pas de notion de III, exercice rédigé, aucune note automatique.
-- Si une révision maths est due, la vérifier sans règle affichée ; si règle consultée récemment, classer comme aidée. Vérifier le refus d'une ancienne action après changement de cours.
-- Tester mode avion après chargement du bundle, sauvegarde locale et grands caractères.
-- Refaire sur iPhone et Android ; noter écran, étapes, résultat attendu/réel. Aucun test de fermeture à froid hors réseau garanti par Expo Go.
-## Périmètre
-16 points d'arrêt, 97 assertions JS exécutées. Le CI 0.6 a réussi ; compilation 0.7 à confirmer. Pas d'OCR, LLM, import PDF direct, cloud, paiement ou notification en arrière-plan. Photo/extrait : choix manuel du contexte, aucun résumé réel du document. Rescue différé mathématiques uniquement ; physique/philo entraînement original ou autoévaluation. Les annales référencées restent gated. Les préférences du futur AI Bridge ne seront pas connectées avant validation P0.
-Stockage 0.5/0.6 conservé pour tester la reprise des missions locales ; ne pas utiliser de données identifiantes. Pas de publication ni ouverture à 5 élèves avant validation physique et confidentialité.
+Si déjà cloné : depuis la racine du dépôt, git fetch origin puis git switch --track origin/feature/mobile-0.8-cross-subject-repair (ou git switch feature/mobile-0.8-cross-subject-repair si branche locale existante). Ne pas écraser les modifications locales. 
+Expo Go SDK 54 : https://expo.dev/go ; https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/. Même Wi-Fi ; iPhone, scanner le QR Metro dans Appareil photo ; Android, scanner dans Expo Go. Autoriser réseau local. Si LAN bloqué, essayer npx expo start --go --tunnel, sans abonnement. Si erreur cache, npx expo start --go --clear. Aucun QR fictif, ni promesse de compatibilité physique avant test.
+## Grille P0 (résultats non renseignés)
+Appareil, OS, version Expo Go, commit, date, résultat attendu/réel, capture anonymisée si défaut.
+1. Ouvrir : accueil, thème clair/sombre et grands caractères.
+2. Prendre une photo fictive : autorisation/refus/annulation/galerie ; choix matière, chapitre et point ; pas d’OCR.
+3. Maths / dérivation / puissance : AutoPilot, diagnostic, règle, exercice guidé, variante, enregistrer. Relancer : mission et échéance conservées ; aucune preuve différée immédiate.
+4. Physique / cinématique / vitesse : Rescue avec copie fictive et blocage déclaré. Règle, QCM, correction, enregistrement. Aucune accélération, chimie ou tâche maths dans la recommandation.
+5. Philo / rêve et avenir / II : rédiger un argument, autoévaluer trois critères, enregistrer ; pas de note ni de maîtrise attribuée, pas de notion de III. Le texte n’est pas enregistré.
+6. Revenir au même point avant 24 h : pas de nouvelle vérification prématurée. Changer de chapitre : l’ancien rappel n’est pas lancé.
+7. À échéance réelle J+1 puis 3 jours après réussite autonome : nouvelles variantes, pas de règle par défaut. Indice ou consultation récente = aide ; double tap ne doit pas créer de doublon. En philo, deux autoévaluations différées ne donnent qu’un statut méthode retravaillée. Ne pas modifier artificiellement l’horloge des élèves.
+8. Provoquer une erreur : ton neutre par défaut ; ton piquant volontaire dans la séance physique, jamais de moquerie personnelle. Vérifier également l’assistante locale dans les parcours.
+9. Mode avion après chargement du bundle : exercice, stockage, reprise après reconnexion. Ne pas confondre avec lancement à froid hors réseau.
+10. Répéter sur iPhone et Android ; ne pas lancer les 5 élèves avant validation P0 et confidentialité.
+## Références et limites
+Les 119 assertions JS ont été exécutées dans un runtime isolé avec séparation des modules. CI 0.7 réussi ; CI 0.8 et tests physiques non confirmés à la rédaction. Les 18 nouvelles variantes de physique et 12 activités rédigées sont originales, non relues, pas des annales. Référence annales : https://eduscol.education.gouv.fr/5199/annales-des-epreuves-du-baccalaureat-des-voies-generale-et-technologique ; sujet PC 2026 https://www.education.gouv.fr/sites/default/files/document/baccalaureat-general-2026-physique-chimie-jour-1-517049.pdf : certaines questions de mécanique exigent Newton, non débloqué par le titre du cours. Aucun lien nouveau auto-exécutable. Philosophie : méthodes de dissertation et explication de texte, pas de correction libre ni de validation automatique des textes. Les nouvelles activités rédigées travaillent l’argumentation ; pas une dissertation complète.
+Stockage local existant conservé, extendedRepairs optionnel. Pas de cloud, OCR, LLM, FSRS, paiement, notifications arrière-plan. Les échéances deviennent visibles lors de l’ouverture/du rendu, pas d’alerte système. AI Bridge reste en P1. Ne pas utiliser de données identifiantes. Pas de publication ni de fusion avant revue.

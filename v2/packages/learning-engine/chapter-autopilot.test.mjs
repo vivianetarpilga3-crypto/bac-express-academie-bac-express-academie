@@ -5,8 +5,8 @@ const make=id=>{const t=lookup(id);return confirmContext({topic:id,subject:t.sub
 const now=1000000000, state={repairs:{},lockedContext:make("power")},reject=f=>{try{f();return false}catch{return true}};
 test("no course no plan",()=>chapterAction({repairs:{}},now).kind==="course_required");
 test("math starts guided rescue",()=>chapterAction(state,now).kind==="rescue");
-test("physics exact point",()=>chapterAction({...state,lockedContext:make("velocity")},now).kind==="practice"&&chapterAction({...state,lockedContext:make("velocity")},now).topic==="velocity");
-test("philo stays practice",()=>chapterAction({...state,lockedContext:make("dream_desire")},now).topic==="dream_desire");
+test("physics exact point",()=>chapterAction({...state,lockedContext:make("velocity")},now).kind==="extended_rescue"&&chapterAction({...state,lockedContext:make("velocity")},now).topic==="velocity");
+test("philo stays on written repair",()=>chapterAction({...state,lockedContext:make("dream_desire")},now).topic==="dream_desire");
 test("ignore stale course",()=>chapterAction({...state,course:{topic:"geo"}},now).topic==="power");
 test("no unrelated due review",()=>chapterAction({...state,repairs:{geo:{state:"review",dueAt:0,used:[]}}},now).topic==="power");
 const due={...state,repairs:{power:{state:"review",dueAt:now,used:["power-0","power-1","power-2"]}}};

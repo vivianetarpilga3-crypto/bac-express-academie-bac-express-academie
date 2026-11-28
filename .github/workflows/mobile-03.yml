@@ -1,7 +1,7 @@
 name: Mobile 0.3 checks
 on:
   pull_request:
-    branches: [feature/v5-mobile-rescue-autopilot, feature/mobile-0.3-guided-rescue, feature/mobile-0.4-course-first, feature/mobile-0.5-chapter-lock, feature/mobile-0.6-course-coverage]
+    branches: [feature/v5-mobile-rescue-autopilot, feature/mobile-0.3-guided-rescue, feature/mobile-0.4-course-first, feature/mobile-0.5-chapter-lock, feature/mobile-0.6-course-coverage, feature/mobile-0.7-autopilot]
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node v2/packages/learning-engine/guided-rescue.test.mjs && node v2/packages/learning-engine/course-first.test.mjs && node v2/packages/learning-engine/chapter-lock.test.mjs && node v2/packages/learning-engine/chapter-autopilot.test.mjs
+      - run: node v2/packages/learning-engine/guided-rescue.test.mjs && node v2/packages/learning-engine/course-first.test.mjs && node v2/packages/learning-engine/chapter-lock.test.mjs && node v2/packages/learning-engine/chapter-autopilot.test.mjs && node v2/packages/learning-engine/extended-repair.test.mjs
       - run: npm install --no-audit --no-fund
         working-directory: v2/apps/mobile
       - run: npx expo install --check
