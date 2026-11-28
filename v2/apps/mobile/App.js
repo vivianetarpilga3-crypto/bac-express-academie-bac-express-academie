@@ -9,6 +9,7 @@ import ChapterWorkspace from './src/ChapterWorkspace';
 import ExtendedSession from './src/ExtendedSession';
 import {submitExtended} from '../../packages/learning-engine/extended-repair.mjs';
 import {confirmContext,lookup,scopedTopics,CATALOG} from '../../packages/learning-engine/chapter-lock.mjs';
+import {fsrsShadow} from './src/fsrs-shadow.mjs';
 import {pointEngine,masteryAudit} from '../../packages/learning-engine/learning-loop.mjs';
 import {chapterAction,validateAction,reviewAssisted} from '../../packages/learning-engine/chapter-autopilot.mjs';
 const palettes={dark:{bg:'#0B1120',card:'#18233A',sub:'#222F48',ink:'#F4F6FA',muted:'#AAB9D0',line:'#34415A',accent:'#CBFF72',violet:'#B5A0FF',onAccent:'#0B1120'},light:{bg:'#F4F6FA',card:'#FFFFFF',sub:'#E8EDF4',ink:'#142033',muted:'#4C5C73',line:'#D1D9E5',accent:'#CBFF72',violet:'#6949C8',onAccent:'#0B1120'}};
@@ -22,7 +23,7 @@ function Experience(){
  const current=useRef(data),gate=useRef(false),seq=useRef(0),flowRef=useRef(null);
  const uid=()=>Date.now()+'-'+(++seq.current)+'-'+current.current.version;
  useEffect(()=>{let mounted=true;load().then(s=>{if(!mounted)return;if(s){if(s.schema!==3||!Array.isArray(s.attempts)||!Array.isArray(s.events)||!s.repairs)throw Error('État incompatible');if(s.lockedContext)confirmContext(s.lockedContext);current.current=s;setData(s)}setReady(true)}).catch(()=>{if(mounted){setError(true);setNotice('Lecture impossible. Les données existantes ne sont pas écrasées.');setReady(true)}});return()=>{mounted=false}},[]);
- async function commit(fn){if(gate.current||error||!ready)return null;gate.current=true;setBusy(true);try{const next=fn(current.current);await save(next);current.current=next;setData(next);return next}catch(e){setNotice(e.message||'Enregistrement impossible.');return null}finally{gate.current=false;setBusy(false)}}
+ async function commit(fn){if(gate.current||error||!ready)return null;gate.current=true;setBusy(true);try{let next=fn(current.current);if(next.lockedContext&&next.attempts.length>current.current.attempts.length&&next.attempts.at(-1)?.phase==='delayed'){try{const shadow=fsrsShadow(next.lockedContext,next.attempts,Date.now());if(shadow)next={...next,fsrsShadow:{...next.fsrsShadow,[shadow.topic]:shadow}}}catch{next={...next,fsrsShadowError:true}}}await save(next);current.current=next;setData(next);return next}catch(e){setNotice(e.message||'Enregistrement impossible.');return null}finally{gate.current=false;setBusy(false)}}
  function openTopic(id){if(gate.current||flowRef.current||rev||error||current.current.course?.topic!==id||current.current.lockedContext?.subject!=='maths'||current.current.lockedContext?.topic!==id)return;if(current.current.repairs[id]){setNotice('Cette difficulté a déjà une mission. Consulte AutoPilot pour la suite.');return}const f=begin(id,uid());flowRef.current=f;setFlow(f);setSaved(false);setNotice('');setTab('rescue')}
  function move(a,expected){const f=flowRef.current;if(!f||gate.current||f.phase!==expected)return;try{const next=advance(f,a);flowRef.current=next;setFlow(next)}catch(e){setNotice(e.message)}}
  async function complete(){const f=flowRef.current;if(!f||f.phase!=='done'||saved)return;const next=await commit(s=>finish(s,f,Date.now()));if(next){setSaved(true)}}
