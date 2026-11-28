@@ -1,0 +1,2 @@
+# Bac Express — Académie pilote gratuite
+Six leçons écrites et quiz V8. Aucun compte, paiement ou formulaire. Les médias binaires de la collection locale ne sont pas encore importés. Déploiement statique Render : branche main, dossier public, build sans dépendance.
