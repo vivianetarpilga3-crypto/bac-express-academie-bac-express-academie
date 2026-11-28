@@ -1,7 +1,7 @@
 name: Mobile 0.3 checks
 on:
   pull_request:
-    branches: [feature/v5-mobile-rescue-autopilot, feature/mobile-0.3-guided-rescue, feature/mobile-0.4-course-first]
+    branches: [feature/v5-mobile-rescue-autopilot, feature/mobile-0.3-guided-rescue, feature/mobile-0.4-course-first, feature/mobile-0.5-chapter-lock]
 permissions:
   contents: read
 jobs:
