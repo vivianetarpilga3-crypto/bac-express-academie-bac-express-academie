@@ -50,17 +50,18 @@ export function pointEngine(state,now,{minutes=15,energy="normal"}={}){
  const isShort=energy==="low"||minutes===5;
  return {...action,minutes,energy,priority:due?100:["rescue","extended_rescue"].includes(action.kind)?70:0,format:isShort?"short":"standard",gap:gap?{status:"hypothesis",prerequisite:gap.prerequisite}:null};
 }
+const explicitFamilies={"velocity-ext-0":"symbolic","velocity-ext-1":"symbolic","velocity-ext-2":"evaluate_component","velocity-ext-3":"vector_norm","acceleration-ext-0":"symbolic","acceleration-ext-1":"symbolic","acceleration-ext-2":"evaluate_component","acceleration-ext-3":"vector_norm","uniform-ext-0":"model","uniform-ext-1":"observations","uniform-ext-2":"definition","uniform-ext-3":"calculate_speed","uniform_accel-ext-0":"rate","uniform_accel-ext-1":"symbolic","uniform_accel-ext-2":"rate","uniform_accel-ext-3":"evaluate_speed","tangent-0":"slope","tangent-1":"equation","tangent-2":"equation","tangent-3":"equation","tangent-4":"equation","sign-0":"root","sign-1":"sign","sign-2":"sign","sign-3":"root","sign-4":"sign"};
 export function masteryAudit(context,attempts,now){
  const c=confirmContext(context);
  if(!Number.isFinite(now))throw Error("Date invalide");
  const rows=attempts.filter(a=>a.topic===c.topic&&a.phase==="delayed"&&Number.isFinite(a.at)&&a.at<=now).sort((a,b)=>a.at-b.at);
- const evidence=[];let last=null;
+ const evidence=[];let last=null;const known=new Set((find(c.topic)?.items||extendedItems(c.topic)).map(q=>q.id));
  for(const a of rows){
  if(a.correct!==true||a.assisted!==false||a.autonomous!==true){evidence.length=0;last=null;continue}
- if(typeof a.itemId!=="string"||evidence.some(x=>x.itemId===a.itemId)||(last!==null&&a.at-last<DAY))continue;
- evidence.push({itemId:a.itemId,at:a.at});last=a.at;
+ if(!known.has(a.itemId)||evidence.some(x=>x.itemId===a.itemId)||(last!==null&&a.at-last<DAY))continue;
+ evidence.push({itemId:a.itemId,at:a.at,family:explicitFamilies[a.itemId]||null});last=a.at;
  }
- return {status:c.subject==="philo"?"human_review_required":evidence.length>=2?"two_distinct_delayed_items":"insufficient",evidence:c.subject==="philo"?[]:evidence,certified:false};
+ const families=[...new Set(evidence.map(x=>x.family).filter(Boolean))];return {status:c.subject==="philo"?"human_review_required":evidence.length>=2?(families.length>=2?"two_distinct_families":"two_distinct_delayed_items"):"insufficient",evidence:c.subject==="philo"?[]:evidence,families,certified:false};
 }
 // Scheduler interface for future FSRS adapter. No invented FSRS algorithm.
 export function reviewObservation(context,attempt){
