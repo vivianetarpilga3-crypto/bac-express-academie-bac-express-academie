@@ -37,4 +37,4 @@ assert.throws(()=>bindPreview(c,1,"https://example.com/image.jpg"));
 assert.throws(()=>previewFromAsset({uri:"data:image/svg+xml;base64,YQ=="}));
 assert.throws(()=>previewFromAsset({base64:"A".repeat(1500001)}));
 assert.equal(bindPreview(c,2,null),null);
-console.log("19 rescue/preview assertions passed");
+console.log("20 rescue/preview assertions passed");
