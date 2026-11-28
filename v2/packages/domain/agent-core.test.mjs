@@ -24,4 +24,5 @@ test("duplicate dates rejected",()=>{try{proposePlan({...params,slots:[params.sl
 test("invalid calendar date rejected",()=>{try{proposePlan({...params,today:"2027-02-30"});return false}catch{return true}});
 test("negative score rejected",()=>{try{applyEvidence(initial,{score:-1,withHint:false,date:"2027-01-10"});return false}catch{return true}});
 
+test("duplicate slot IDs rejected",()=>{try{proposePlan({...params,slots:[params.slots[0],{...params.slots[1],id:params.slots[0].id}]});return false}catch{return true}});
 console.log(results.length+" tests passed");
