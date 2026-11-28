@@ -1,3 +1,3 @@
-const KEY='bac-express-mobile-lab-v1';
+const KEY='bac-express-mobile-03';
 export async function load(){const s=globalThis.localStorage.getItem(KEY);return s?JSON.parse(s):null}
 export async function save(state){globalThis.localStorage.setItem(KEY,JSON.stringify(state))}
