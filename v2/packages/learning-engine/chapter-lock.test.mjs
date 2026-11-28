@@ -1,9 +1,9 @@
-import {CATALOG,MODES,lookup,confirmContext,lockedPlan,coach,gradePractice} from "./chapter-lock.mjs";
+import {CATALOG,MODES,lookup,confirmContext,lockedPlan,coach,gradePractice,scopedTopics,lockedSubplan} from "./chapter-lock.mjs";
 const names=[];function test(n,f){if(!f())throw Error(n);names.push(n)}
 const make=id=>{const t=lookup(id);return confirmContext({topic:id,subject:t.subject,chapter:t.chapter,point:t.point,session:2027,confirmed:true,method:"selection"})};
 const m=make("power"),v=make("velocity"),a=make("acceleration"),p=make("freedom");
 const rejects=f=>{try{f();return false}catch{return true}};
-test("nine exact checkpoints",()=>CATALOG.length===9);
+test("sixteen exact checkpoints",()=>CATALOG.length===16);
 test("three subjects",()=>new Set(CATALOG.map(t=>t.subject)).size===3);
 test("subject mismatch",()=>rejects(()=>confirmContext({...v,subject:"maths"})));
 test("chapter mismatch",()=>rejects(()=>confirmContext({...v,chapter:"chemistry"})));
@@ -27,4 +27,16 @@ test("coach no fabricated source",()=>!coach(v,"repair","error","fun").includes(
 test("coach unsupported intent",()=>rejects(()=>coach(p,"practice","invent_grade")));
 test("no student content retained",()=>!Object.keys(confirmContext({...m,raw:"private"})).includes("raw"));
 
+test("velocity prefix",()=>scopedTopics(v).join(",")==="reference,position,velocity");
+test("no future acceleration",()=>rejects(()=>lockedSubplan(v,"acceleration","practice")));
+test("no cross subject",()=>rejects(()=>lockedSubplan(v,"dream_freedom","understand")));
+test("complete visible physics",()=>scopedTopics(make("uniform_accel")).length===6);
+test("no Newton merely from title",()=>rejects(()=>lockedSubplan(make("uniform_accel"),"newton2","practice")));
+test("philo prefix",()=>scopedTopics(make("dream_desire")).join(",")==="dream_freedom,dream_desire");
+test("no premature virtue lesson",()=>rejects(()=>lockedSubplan(make("dream_desire"),"dream_virtue","memorize")));
+test("philo no numeric grade",()=>rejects(()=>gradePractice(make("dream_virtue"),"practice",0)));
+test("position norm correct",()=>gradePractice(make("position"),"practice",1).correct);
+test("uniform acceleration correct",()=>gradePractice(make("uniform_accel"),"practice",0).correct);
+test("philo prompt not liberty fallback",()=>lockedPlan(make("dream_virtue"),"practice").exercise.explanationPrompt.includes("partie III"));
+test("no extra maths topic",()=>scopedTopics(m).join()==="power");
 console.log(names.length+" chapter-lock tests passed");
