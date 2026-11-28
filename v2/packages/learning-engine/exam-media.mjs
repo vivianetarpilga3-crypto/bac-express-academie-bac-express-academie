@@ -13,15 +13,19 @@ export const MEDIA=[
  graph("trajectory","position","Positions dans un repère",["x (m)","y (m)"],[line("Positions",[[0,0],[1,1],[2,2],[3,3]]),{label:"Vecteur OM",points:[[0,0],[3,3]],arrow:true}],"Quelle est la norme du vecteur position pour M(3;3), dans un repère orthonormé ?",["6 m","√18 m","3 m"],1,"OM=√(3²+3²)."),
  graph("speed","acceleration","Vitesse selon le temps",["t (s)","vₓ (m/s)"],[line("vₓ",[[0,2],[1,5],[2,8],[3,11]])],"Quelle est la composante de l'accélération ?",["3 m/s²","2 m/s²","11 m/s²"],0,"La pente de vₓ(t) vaut 3 m/s²."),
  {id:"python-motion",topic:"velocity",kind:"python",title:"Python : positions à intervalles égaux",program:{initial:0,op:"add",step:3,loops:4},prompt:"Que contient u après 4 pas de 1 s si la position augmente de 3 m à chaque pas ?",choices:["3 m","12 m","4 m"],correct:1,feedback:"La position vaut 0+4×3=12 m. Les pas représentent des positions successives."},
+ graph("uniform-motion","uniform","Mouvement rectiligne uniforme",["t (s)","x (m)"],[line("x(t)",[[0,0],[1,2],[2,4],[3,6]])],"Si x(t)=2t sur [0;3], quelle est la vitesse ?",["2 m/s","6 m/s","0 m/s"],0,"La pente vaut 2 m/s, la vitesse est constante."),
+ graph("accelerated-motion","uniform_accel","Mouvement uniformément accéléré",["t (s)","vₓ (m/s)"],[line("vₓ(t)",[[0,1],[1,3],[2,5],[3,7]])],"Si vₓ(t)=1+2t, quelle est l’accélération ?",["1 m/s²","2 m/s²","7 m/s²"],1,"La pente constante vaut 2 m/s²."),
+ {id:"python-threshold",topic:"arith",kind:"python",title:"Python : atteindre un seuil",program:{initial:2,op:"threshold",step:3,threshold:14,loops:20},prompt:"Combien de tours faut-il pour atteindre ou dépasser 14 ?",choices:["3","4","5"],correct:1,feedback:"2, 5, 8, 11, 14 : quatre tours."},
  {id:"python-arith",topic:"arith",kind:"python",title:"Python : suite arithmétique",program:{initial:2,op:"add",step:3,loops:4},prompt:"Que contient u après la boucle ?",choices:["11","14","17"],correct:1,feedback:"Quatre additions de 3 à partir de 2 donnent 14."},
  {id:"python-geo",topic:"geo",kind:"python",title:"Python : suite géométrique",program:{initial:2,op:"multiply",step:3,loops:3},prompt:"Que contient u après la boucle ?",choices:["54","18","27"],correct:0,feedback:"Trois multiplications par 3 à partir de 2 donnent 54."}
 ];
 export function traceProgram(p){
- if(!p||!Number.isInteger(p.initial)||!Number.isInteger(p.step)||Math.abs(p.initial)>100||Math.abs(p.step)>10||!Number.isInteger(p.loops)||p.loops<0||p.loops>20||!["add","multiply"].includes(p.op))throw Error("Algorithme hors format");
+ if(!p||!Number.isInteger(p.initial)||!Number.isInteger(p.step)||Math.abs(p.initial)>100||Math.abs(p.step)>10||!Number.isInteger(p.loops)||p.loops<0||p.loops>20||!["add","multiply","threshold"].includes(p.op))throw Error("Algorithme hors format");
+ if(p.op==="threshold"&&(!Number.isInteger(p.threshold)||Math.abs(p.threshold)>100||p.step<=0))throw Error("Seuil hors limites");
  let u=p.initial;const rows=[[0,u]];
- for(let i=0;i<p.loops;i++){u=p.op==="add"?u+p.step:u*p.step;if(!Number.isSafeInteger(u))throw Error("Valeur hors limites");rows.push([i+1,u])}return rows;
+ for(let i=0;i<p.loops;i++){if(p.op==="threshold"&&u>=p.threshold)break;u=p.op==="multiply"?u*p.step:u+p.step;if(!Number.isSafeInteger(u))throw Error("Valeur hors limites");rows.push([i+1,u])}if(p.op==="threshold"&&u<p.threshold)throw Error("Seuil non atteint dans la limite");return rows;
 }
-export function pythonSource(p){traceProgram(p);return "u = "+p.initial+"\nfor i in range("+p.loops+"):\n    u = u "+(p.op==="add"?"+":"*")+" "+p.step+"\nprint(u)"}
+export function pythonSource(p){traceProgram(p);if(p.op==="threshold")return "u = "+p.initial+"\nn = 0\nwhile u < "+p.threshold+":\n    u = u + "+p.step+"\n    n = n + 1\nprint(n)";return "u = "+p.initial+"\nfor i in range("+p.loops+"):\n    u = u "+(p.op==="add"?"+":"*")+" "+p.step+"\nprint(u)"}
 export function mediaFor(context,mode,{pythonConfirmed=false}={}){
  const c=confirmContext(context);
  if(mode!=="practice")return [];

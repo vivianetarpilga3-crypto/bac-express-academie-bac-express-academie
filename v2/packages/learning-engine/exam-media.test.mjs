@@ -13,7 +13,7 @@ test("tangent exact",()=>gradeMedia(make("tangent"),"tangent",2).correct);
 test("sign exact",()=>gradeMedia(make("sign"),"signs",1).correct);
 test("no table in repair",()=>mediaFor(make("image"),"repair").length===0);
 test("no python without confirmation",()=>mediaFor(make("arith"),"practice").length===0);
-test("python gate",()=>mediaFor(make("arith"),"practice",{pythonConfirmed:true})[0].id==="python-arith");
+test("python gate",()=>mediaFor(make("arith"),"practice",{pythonConfirmed:true}).some(m=>m.id==="python-arith"));
 test("python wrong chapter",()=>rejects(()=>gradeMedia(make("geo"),"python-arith",1,{pythonConfirmed:true})));
 test("arith trace",()=>traceProgram(MEDIA.find(m=>m.id==="python-arith").program).at(-1)[1]===14);
 test("geo trace",()=>traceProgram(MEDIA.find(m=>m.id==="python-geo").program).at(-1)[1]===54);
@@ -22,4 +22,9 @@ test("no arbitrary program",()=>rejects(()=>traceProgram({initial:1,step:2,loops
 test("invalid operation",()=>rejects(()=>traceProgram({initial:1,step:2,loops:2,op:"exec"})));
 test("no mastery",()=>!gradeMedia(make("sign"),"signs",1).masteryEvidence);
 test("philo no math",()=>mediaFor(make("dream_desire"),"practice",{pythonConfirmed:true}).length===0);
+test("threshold trace",()=>traceProgram(MEDIA.find(m=>m.id==="python-threshold").program).length===5);
+test("threshold cannot loop forever",()=>rejects(()=>traceProgram({initial:0,step:1,threshold:100,loops:20,op:"threshold"})));
+test("negative threshold step refused",()=>rejects(()=>traceProgram({initial:0,step:-1,threshold:4,loops:20,op:"threshold"})));
+test("uniform graph locked",()=>mediaFor(make("uniform"),"practice")[0].id==="uniform-motion");
+test("accelerated graph locked",()=>mediaFor(make("uniform_accel"),"practice")[0].id==="accelerated-motion");
 console.log(tests.length+" exam media tests passed");
