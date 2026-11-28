@@ -3,9 +3,9 @@ const D=86400000,t=Date.UTC(2026,10,28),checks=[];
 function test(n,f){if(!f())throw Error(n);checks.push(n)}
 const a=initial();
 function run(topic,id){let f=begin(topic,id);for(const action of [{type:"answer",selected:0},{type:"continue"},{type:"answer",selected:0},{type:"continue"},{type:"answer",selected:2}])f=advance(f,action);return f}
-test("math only",()=>CHAPTERS.length===3&&TOPICS.length===6);
-test("30 unique items",()=>new Set(TOPICS.flatMap(t=>t.items.map(i=>i.id))).size===30);
-test("six full flows",()=>TOPICS.every(t=>run(t.id,t.id).phase==="done"));
+test("math only",()=>CHAPTERS.length===3&&TOPICS.length===8);
+test("40 unique items",()=>new Set(TOPICS.flatMap(t=>t.items.map(i=>i.id))).size===40);
+test("eight full flows",()=>TOPICS.every(t=>run(t.id,t.id).phase==="done"));
 const f=run("power","r1"),b=finish(a,f,t);
 test("visible rule assisted",()=>f.responses[1].assisted&&!f.responses[1].autonomous);
 test("immediate check not proof",()=>f.responses[2].correct&&!f.responses[2].autonomous);
