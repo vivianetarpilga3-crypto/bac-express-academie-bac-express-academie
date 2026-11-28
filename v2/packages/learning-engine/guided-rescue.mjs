@@ -33,10 +33,11 @@ export function advance(f,a){
 }
 export function finish(s,f,now){
  if(f.phase!=="done"||f.responses.length!==3||!Number.isFinite(now)||!find(f.topic))throw Error("Parcours incomplet");
+ const fingerprint=JSON.stringify(f.responses.map(r=>[r.itemId,r.phase,r.selected,r.assisted]));
  const old=s.events.find(e=>e.id===f.id);
- if(old){if(old.type!=="rescue.completed"||old.topic!==f.topic)throw Error("Conflit");return s}
+ if(old){if(old.type!=="rescue.completed"||old.topic!==f.topic||old.fingerprint!==fingerprint)throw Error("Conflit");return s}
  if(s.repairs[f.topic])throw Error("Mission déjà enregistrée : utilise la révision prévue.");
- return {...s,version:s.version+1,attempts:[...s.attempts,...f.responses.map(r=>({...r,topic:f.topic,at:now,operationId:f.id+":"+r.phase}))],repairs:{...s.repairs,[f.topic]:{state:"review",dueAt:now+DAY,verified:0,used:f.responses.map(r=>r.itemId)}},events:[...s.events,{id:f.id,type:"rescue.completed",topic:f.topic,at:now}]};
+ return {...s,version:s.version+1,attempts:[...s.attempts,...f.responses.map(r=>({...r,topic:f.topic,at:now,operationId:f.id+":"+r.phase}))],repairs:{...s.repairs,[f.topic]:{state:"review",dueAt:now+DAY,verified:0,used:f.responses.map(r=>r.itemId)}},events:[...s.events,{id:f.id,type:"rescue.completed",topic:f.topic,fingerprint,at:now}]};
 }
 export function recommend(s,minutes,energy,now){
  if(![5,15,30].includes(minutes)||!["low","normal"].includes(energy)||!Number.isFinite(now))throw Error("Choix invalide");
