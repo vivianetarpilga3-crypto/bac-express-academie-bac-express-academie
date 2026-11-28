@@ -1,0 +1,33 @@
+import { SKILLS,initial,recommend,recordAttempt,startSampleRescue,summarize } from "./mobile-slice.mjs";
+const D=86400000,now=Date.UTC(2026,10,28,12),checks=[];
+function test(name,fn){if(!fn())throw Error(name);checks.push(name)}
+const a=initial(),s=startSampleRescue(a,"meiose",now);
+const p=recommend(s,15,"low",now);
+test("three subjects",()=>new Set(SKILLS.map(s=>s.subject)).size===3);
+test("unknown initial evidence",()=>summarize(a).every(s=>s.count===0));
+test("rescue selected",()=>p.skillId==="meiose");
+test("budget exact",()=>[5,15,30].every(m=>["low","normal"].every(e=>recommend(s,m,e,now).steps.reduce((a,b)=>a+b,0)===m)));
+test("deterministic",()=>JSON.stringify(p)===JSON.stringify(recommend(s,15,"low",now)));
+test("sample idempotent",()=>startSampleRescue(s,"meiose",now)===s);
+const x={operationId:"1",skillId:"meiose",itemId:"s1",selected:0,hint:false,now};
+const b=recordAttempt(s,x);
+test("wrong creates repair",()=>b.repairs.meiose.state==="repair"&&b.repairs.meiose.dueAt===now+D);
+test("deduplicate",()=>recordAttempt(b,x)===b);
+test("conflict refused",()=>{try{recordAttempt(b,{...x,selected:1});return false}catch{return true}});
+const c=recordAttempt(b,{...x,operationId:"2",itemId:"s2",selected:0,hint:true});
+test("hint not autonomous",()=>!c.last.autonomous&&c.repairs.meiose.verified===0);
+const e=recordAttempt(c,{...x,operationId:"3",itemId:"s3",selected:2,now:now+D});
+test("first delayed different success",()=>e.repairs.meiose.verified===1&&e.repairs.meiose.state==="review");
+const f=recordAttempt(e,{...x,operationId:"4",itemId:"s1",selected:1,now:now+4*D});
+test("two delayed successes consolidate",()=>f.repairs.meiose.state==="consolidated");
+test("original unchanged",()=>s.attempts.length===0&&a.version===0);
+test("journal append",()=>f.events.length===5&&f.attempts.length===4);
+test("no same immediate question",()=>recommend(b,5,"normal",now).itemId!=="s1");
+test("two attempts trigger switch",()=>recommend(c,15,"low",now).skillId!=="meiose");
+test("all skills exhausted recommends pause",()=>{let z=initial();for(const k of SKILLS)for(let i=0;i<2;i++)z=recordAttempt(z,{operationId:k.id+i,skillId:k.id,itemId:k.items[i][0],selected:0,hint:false,now});return recommend(z,15,"low",now)===null});
+test("reopen after failure",()=>recordAttempt(f,{...x,operationId:"5",now:now+5*D}).repairs.meiose.state==="repair");
+test("invalid answer refused",()=>{try{recordAttempt(a,{...x,selected:9});return false}catch{return true}});
+test("state survives serialization",()=>JSON.stringify(summarize(JSON.parse(JSON.stringify(f))))===JSON.stringify(summarize(f)));
+test("early success not consolidation",()=>recordAttempt(b,{...x,operationId:"early",itemId:"s2",selected:0}).repairs.meiose.verified===0);
+
+console.log(checks.length+" tests passed");
