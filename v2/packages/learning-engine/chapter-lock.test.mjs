@@ -3,7 +3,7 @@ const names=[];function test(n,f){if(!f())throw Error(n);names.push(n)}
 const make=id=>{const t=lookup(id);return confirmContext({topic:id,subject:t.subject,chapter:t.chapter,point:t.point,session:2027,confirmed:true,method:"selection"})};
 const m=make("power"),v=make("velocity"),a=make("acceleration"),p=make("freedom");
 const rejects=f=>{try{f();return false}catch{return true}};
-test("sixteen exact checkpoints",()=>CATALOG.length===16);
+test("eighteen exact checkpoints",()=>CATALOG.length===18);
 test("three subjects",()=>new Set(CATALOG.map(t=>t.subject)).size===3);
 test("subject mismatch",()=>rejects(()=>confirmContext({...v,subject:"maths"})));
 test("chapter mismatch",()=>rejects(()=>confirmContext({...v,chapter:"chemistry"})));
