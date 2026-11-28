@@ -1,0 +1,19 @@
+{
+  "name": "Bac Express — Assistant scolaire",
+  "short_name": "Bac Express",
+  "lang": "fr",
+  "id": "/assistant.html",
+  "start_url": "/assistant.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7ef",
+  "theme_color": "#102238",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
