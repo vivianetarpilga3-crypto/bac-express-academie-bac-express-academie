@@ -1,5 +1,9 @@
 // Mobile 0.3, maths only. Pure deterministic engine; fixed intervals, not FSRS.
 const entries=[
+["derive","Dérivation","tangent","Équation d'une tangente","La tangente à la courbe de f en a a pour équation y=f(a)+f′(a)(x−a), si f est dérivable en a.",[
+["f(x)=x². Pente de la tangente en 2 ?","2","4","8",1,"f′(2)=4."],["f(x)=x². Tangente en 1 ?","y=2x−1","y=2x+1","y=x−1",0,"1+2(x−1)=2x−1."],["f(x)=x². Tangente en 0 ?","y=x","y=1","y=0",2,"f(0)=f′(0)=0."],["f(x)=x². Tangente en 3 ?","y=6x−9","y=3x","y=6x+9",0,"9+6(x−3)=6x−9."],["f(x)=x². Tangente en −1 ?","y=−2x+1","y=−2x−1","y=2x−1",1,"1−2(x+1)=−2x−1."]]],
+["functions","Fonctions","sign","Signe d'une fonction affine","Une fonction affine ax+b avec a non nul s’annule en −b/a ; son signe change au zéro.",[
+["f(x)=2x−4. Zéro ?","−2","2","4",1,"2x=4 donc x=2."],["f(x)=x−3. Signe si x<3 ?","Négatif","Positif","Nul",0,"x−3<0."],["f(x)=−2x+6. Signe si x>3 ?","Positif","Nul","Négatif",2,"−2x+6<0."],["f(x)=3x+9. Zéro ?","−3","3","9",0,"3x=−9."],["f(x)=−x+2. Signe si x<2 ?","Négatif","Positif","Nul",1,"2−x>0."]]],
 ["derive","Dérivation","power","Dériver une puissance","(xⁿ)' = nxⁿ⁻¹ pour n entier positif. Un coefficient multiplicatif reste.",[
 ["Dérive x³.","x²","3x²","3x³",1,"L'exposant devient un coefficient et diminue de 1."],["Dérive 2x⁴.","8x³","2x³","8x⁴",0,"2×4x³=8x³."],["Dérive 5x².","5x","10x²","10x",2,"5×2x=10x."],["Dérive 3x⁵.","15x⁴","3x⁴","15x⁵",0,"3×5x⁴=15x⁴."],["Dérive 4x³.","4x²","12x²","12x³",1,"4×3x²=12x²."]]],
 ["derive","Dérivation","sum","Dériver une somme","Dérive terme à terme. La dérivée d'une constante est nulle.",[

@@ -1,6 +1,8 @@
 import React,{useState,useRef} from 'react';
 import {View,Text,Pressable,TextInput,Image,Linking,Platform} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import ExamMedia from './ExamMedia';
+import {mediaFor} from '../../../packages/learning-engine/exam-media.mjs';
 import {CATALOG,SUBJECTS,MODES,lookup,confirmContext,lockedPlan,coach,gradePractice,scopedTopics,lockedSubplan} from '../../../packages/learning-engine/chapter-lock.mjs';
 
 export default function ChapterWorkspace({context,onConfirm,onMathRepair,onReview,onStudy,recommendation,onAutoPilot,repairState,c,styles,busy,disabled}){
@@ -30,7 +32,7 @@ export default function ChapterWorkspace({context,onConfirm,onMathRepair,onRevie
  }
  async function chooseMode(m){if(gate.current)return;gate.current=true;try{if(await onStudy(context.topic)){clearMode();setMode(m)}}finally{gate.current=false}}
  const t=context&&lookup(context.topic);
- const p=t&&mode?lockedPlan(context,mode):null;
+ const p=t&&mode?lockedPlan(context,mode):null;const visual=t&&mode==='practice'&&mediaFor(context,'practice').length>0;
  const preview=uri=><Image source={{uri}} style={{width:"100%",height:190,borderRadius:12}} resizeMode="contain" accessibilityLabel="Aperçu local du document"/>;
  const chapters=[...new Map(CATALOG.filter(x=>x.subject===subject).map(x=>[x.chapter,x.chapterTitle])).entries()];
  const isPhilo=t?.subject==="philo";
@@ -50,9 +52,10 @@ export default function ChapterWorkspace({context,onConfirm,onMathRepair,onRevie
  {mode==="memorize"&&<>{heading(isPhilo?"Notions à maîtriser":"Règle à maîtriser")}{scopedTopics(context).map(id=>{const plan=lockedSubplan(context,id,"memorize");return <View key={id} style={{gap:6}}>{label(lookup(id).point)}{text(plan.rule)}{text(plan.method)}</View>})}{muted("Les démonstrations non disponibles ne sont pas inventées.")}</>}
  {mode==="repair"&&<>{heading("Repérer le blocage")}{copy&&preview(copy)}{button("Photographier ma copie",()=>pick(true,true))}{button("Importer ma copie",()=>pick(false,true))}{input(errorNote,setErrorNote,"Quelle étape ou remarque du professeur te bloque ?")}{muted("La copie n’est pas analysée automatiquement. La difficulté reste celle que tu as déclarée ; aucune note ou erreur n’est inventée.")}{text(p.method)}{p.repair==="guided_math"?(repairState?<>{muted(reviewMessage)}{repairState.state==="review"&&button("Vérifier si la révision est prête",onReview,true)}</>:button("Lancer la réparation guidée",()=>onMathRepair(t.id),true,!errorNote.trim())):(repairState?<>{muted(reviewMessage)}{repairState.state==="review"&&button("Vérifier si la révision est prête",onReview,true)}</>:button("Lancer la réparation guidée",()=>onAutoPilot(recommendation),true,!errorNote.trim()))}</>}
  {mode==="practice"&&<>
- {p.exercise.kind==="original"?<>{text(p.exercise.prompt,{fontSize:20,fontWeight:"800"})}{p.exercise.choices.map((v,i)=>button(v,()=>setResult(gradePractice(context,mode,i)),false,!!result,"choice"+i))}{result&&<>{heading(result.correct?"Bien joué.":"On reprend.")}{tone==="fun"&&!result.correct&&muted("Le piège a fait son petit show. On reprend calmement.")}{text(result.feedback)}{muted("Exercice original, résultat non compté comme preuve de maîtrise.")}{button("Revoir la règle",()=>{setMode("memorize");setResult(null)})}</>}</>:<>
+ <ExamMedia key={context.topic} context={context} c={c} styles={styles} busy={busy}/>
+ {!visual&&(p.exercise.kind==="original"?<>{text(p.exercise.prompt,{fontSize:20,fontWeight:"800"})}{p.exercise.choices.map((v,i)=>button(v,()=>setResult(gradePractice(context,mode,i)),false,!!result,"choice"+i))}{result&&<>{heading(result.correct?"Bien joué.":"On reprend.")}{tone==="fun"&&!result.correct&&muted("Le piège a fait son petit show. On reprend calmement.")}{text(result.feedback)}{muted("Exercice original, résultat non compté comme preuve de maîtrise.")}{button("Revoir la règle",()=>{setMode("memorize");setResult(null)})}</>}</>:<>
  {label("ENTRAÎNEMENT RÉDIGÉ · AUTOÉVALUATION")}{button("Dissertation",()=>{setMethod("dissertation");setWriting("");setMarked([])},method==="dissertation")}{button("Explication de texte",()=>{setMethod("explication");setWriting("");setMarked([])},method==="explication")}
- {text(method==="dissertation"?p.exercise.prompt:(p.exercise.explanationPrompt||"Choisis un passage du chapitre confirmé. Explique son problème, sa thèse et les étapes de son argumentation."))}{input(writing,setWriting,"Rédige ton raisonnement ici")}{checklist.map((x,i)=>button((marked.includes(i)?"✓ ":"")+x,()=>setMarked(old=>old.includes(i)?old.filter(n=>n!==i):[...old,i]),marked.includes(i),false,"check"+i))}{muted("Vérification personnelle, sans note IA ni enregistrement du texte.")}</>}
+ {text(method==="dissertation"?p.exercise.prompt:(p.exercise.explanationPrompt||"Choisis un passage du chapitre confirmé. Explique son problème, sa thèse et les étapes de son argumentation."))}{input(writing,setWriting,"Rédige ton raisonnement ici")}{checklist.map((x,i)=>button((marked.includes(i)?"✓ ":"")+x,()=>setMarked(old=>old.includes(i)?old.filter(n=>n!==i):[...old,i]),marked.includes(i),false,"check"+i))}{muted("Vérification personnelle, sans note IA ni enregistrement du texte.")}</>)}
  {mode==="practice"&&p.annale&&<>{label("ANNALE OFFICIELLE · NON DÉBLOQUÉE")}{text("Bac "+p.annale.session+" · "+p.annale.code+" · question "+p.annale.question)}{muted(p.annale.reason+" "+p.annale.prerequisites+" Aucun exercice d’annale n’est lancé automatiquement.")}{button('Consulter le sujet officiel (référence)',async()=>{try{await Linking.openURL(p.annale.url)}catch{setNotice('Lien indisponible hors connexion.')}})}</>}
  {mode==="practice"&&!p.annale&&muted("Aucune annale vérifiée pour ce point précis : exercice original uniquement.")}
  </>}

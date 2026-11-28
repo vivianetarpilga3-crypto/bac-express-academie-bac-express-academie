@@ -1,6 +1,6 @@
 {
   "name": "bac-express-mobile-lab",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "main": "index.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "node ../../packages/learning-engine/guided-rescue.test.mjs && node ../../packages/learning-engine/course-first.test.mjs && node ../../packages/learning-engine/chapter-lock.test.mjs && node ../../packages/learning-engine/chapter-autopilot.test.mjs && node ../../packages/learning-engine/extended-repair.test.mjs"
+    "test": "node ../../packages/learning-engine/guided-rescue.test.mjs && node ../../packages/learning-engine/course-first.test.mjs && node ../../packages/learning-engine/chapter-lock.test.mjs && node ../../packages/learning-engine/chapter-autopilot.test.mjs && node ../../packages/learning-engine/extended-repair.test.mjs && node ../../packages/learning-engine/exam-media.test.mjs && node ../../packages/contracts/ai-bridge-v1.test.mjs && node ../../services/ai/coach-gateway.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
