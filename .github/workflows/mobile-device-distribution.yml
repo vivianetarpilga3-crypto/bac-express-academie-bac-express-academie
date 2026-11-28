@@ -1,0 +1,67 @@
+name: Mobile 0.11 device distribution
+on:
+  push:
+    branches: [test/mobile-0.11-device-distribution]
+    paths: ['.github/workflows/mobile-device-distribution.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: v2/apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npx expo install --check
+      - run: npx expo prebuild --platform android --no-install
+        env:
+          CI: '1'
+      - name: Build standalone test APK (release bundle, debug signing)
+        run: ./gradlew :app:assembleRelease --no-daemon
+        working-directory: v2/apps/mobile/android
+      - name: Verify APK signature and embedded bundle
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          unzip -Z1 "$APK" | grep -Fx assets/index.android.bundle
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify "$APK"
+          sha256sum "$APK" > android/app/build/outputs/apk/release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bac-express-0.11-android-test
+          path: |
+            v2/apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+            v2/apps/mobile/android/app/build/outputs/apk/release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: v2/apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx expo export --platform web --output-dir dist-web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bac-express-0.11-web-test
+          path: v2/apps/mobile/dist-web
+          if-no-files-found: error
+          retention-days: 7
