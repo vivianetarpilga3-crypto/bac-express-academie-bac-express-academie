@@ -21,9 +21,13 @@ export function recommend(state,minutes,energy,now){
  const ranked=SKILLS.map(s=>{
  const tries=state.attempts.filter(a=>a.skillId===s.id),repair=state.repairs[s.id];
  const due=repair?.dueAt<=now&&repair?.state!=="consolidated";
- const priority=(due?100:0)+(repair&&repair.state!=="consolidated"?25:0)+(tries.length===0?18:0)+s.coefficient/2;
- return{s,tries,repair,due,priority}
- }).sort((a,b)=>b.priority-a.priority||a.s.id.localeCompare(b.s.id));
+ const recent=tries.filter(a=>now-a.at<DAY&&now>=a.at).length;
+ const waiting=repair&&repair.state!=="consolidated"&&repair.dueAt>now;
+ const priority=(due?100:0)+(repair&&repair.state!=="consolidated"&&!waiting?25:0)+(tries.length===0?18:0)+s.coefficient/2-(waiting?40:0);
+ const available=recent<2;
+ return{s,tries,repair,due,priority,available}
+ }).filter(x=>x.available).sort((a,b)=>b.priority-a.priority||a.s.id.localeCompare(b.s.id));
+ if(!ranked.length)return null;
  const {s,tries,repair,due}=ranked[0];
  const last=tries.at(-1),used=new Set(tries.map(a=>a.itemId));
  const item=s.items.find(q=>!used.has(q[0]))||s.items.find(q=>q[0]!==last?.itemId)||s.items[0];
