@@ -1,0 +1,130 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 3 /Kids [5 0 R 7 0 R 9 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2177 >>
+stream
+0.96 0.97 0.94 rg 0 0 595 842 re f
+0.06 0.13 0.22 rg 0 690 595 152 re f
+0.79 0.94 0.45 rg BT /F2 11 Tf 1 0 0 1 38 804 Tm (BAC EXPRESS / COLLECTION 2027) Tj ET
+1 1 1 rg BT /F2 11 Tf 1 0 0 1 38 776 Tm (MATHEMATIQUES) Tj ET
+1 1 1 rg BT /F2 24 Tf 1 0 0 1 38 733 Tm (Derivation et variations) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 654 Tm (COMPRENDRE) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 632 Tm (La derivee mesure le taux de variation instantane.) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 615 Tm (Si f' est positive sur un intervalle, f y est croissante ;) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 598 Tm (si f' est negative, f y est decroissante.) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 581 Tm (Tangente en a : y = f\(a\) + f'\(a\)\(x - a\).) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 543 Tm (EXEMPLE GUIDE) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 521 Tm (f\(x\) = x^2 - 4x ; f'\(x\) = 2x - 4.) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 504 Tm (f decroit avant 2, croit apres 2 ; minimum -4.) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 466 Tm (PIEGE A EVITER) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 444 Tm (Un zero de f' ne suffit pas a prouver un extremum :) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 427 Tm (etudier le signe de f'.) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 389 Tm (A TOI DE JOUER + CORRECTION) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 367 Tm (Tangente a x^2 au point d'abscisse 3 ?) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 350 Tm (Correction : y = 9 + 6\(x - 3\) = 6x - 9.) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 312 Tm (DEFI SUPPLEMENTAIRE) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 290 Tm (Etudier f\(x\) = x^3 - 3x sur R.) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 273 Tm (f' = 3\(x - 1\)\(x + 1\). f croit jusqu'a -1,) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 256 Tm (decroit de -1 a 1, puis croit. f\(-1\)=2 ; f\(1\)=-2.) Tj ET
+0.08 0.14 0.23 rg BT /F1 9 Tf 1 0 0 1 38 35 Tm (Ressource gratuite - Version pilote de relecture, non validee par un enseignant.) Tj ET
+0.08 0.14 0.23 rg BT /F2 10 Tf 1 0 0 1 534 35 Tm (1) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2251 >>
+stream
+0.96 0.97 0.94 rg 0 0 595 842 re f
+0.06 0.13 0.22 rg 0 690 595 152 re f
+0.79 0.94 0.45 rg BT /F2 11 Tf 1 0 0 1 38 804 Tm (BAC EXPRESS / COLLECTION 2027) Tj ET
+1 1 1 rg BT /F2 11 Tf 1 0 0 1 38 776 Tm (SCIENCES DE LA VIE ET DE LA TERRE) Tj ET
+1 1 1 rg BT /F2 24 Tf 1 0 0 1 38 733 Tm (Meiose et diversite genetique) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 654 Tm (COMPRENDRE) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 632 Tm (La meiose comporte deux divisions apres une replication) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 615 Tm (de l'ADN. Les chromosomes homologues se repartissent.) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 598 Tm (Le crossing-over echange des segments entre chromatides) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 581 Tm (non soeurs de chromosomes homologues.) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 543 Tm (EXEMPLE GUIDE) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 521 Tm (Un individu AaBb avec genes independants peut former) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 504 Tm (quatre types de gametes AB, Ab, aB, ab equiprobables) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 487 Tm (dans un modele simple.) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 449 Tm (PIEGE A EVITER) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 427 Tm (La meiose reduit la ploidie, contrairement a la mitose.) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 389 Tm (A TOI DE JOUER + CORRECTION) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 367 Tm (Combien de chromosomes dans un gamete humain normal ?) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 350 Tm (Correction : 23, contre 46 dans une cellule somatique diploide.) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 312 Tm (DEFI SUPPLEMENTAIRE) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 290 Tm (Pour Aa x Aa, donner les frequences genotypiques.) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 273 Tm (Correction : AA 1/4, Aa 1/2, aa 1/4 sous segregation) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 256 Tm (mendelienne.) Tj ET
+0.08 0.14 0.23 rg BT /F1 9 Tf 1 0 0 1 38 35 Tm (Ressource gratuite - Version pilote de relecture, non validee par un enseignant.) Tj ET
+0.08 0.14 0.23 rg BT /F2 10 Tf 1 0 0 1 534 35 Tm (2) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 2285 >>
+stream
+0.96 0.97 0.94 rg 0 0 595 842 re f
+0.06 0.13 0.22 rg 0 690 595 152 re f
+0.79 0.94 0.45 rg BT /F2 11 Tf 1 0 0 1 38 804 Tm (BAC EXPRESS / COLLECTION 2027) Tj ET
+1 1 1 rg BT /F2 11 Tf 1 0 0 1 38 776 Tm (PHILOSOPHIE) Tj ET
+1 1 1 rg BT /F2 24 Tf 1 0 0 1 38 733 Tm (La liberte) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 654 Tm (COMPRENDRE) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 632 Tm (Distinguer liberte d'action \(absence d'obstacle\),) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 615 Tm (autonomie \(se donner une regle\) et libre arbitre) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 598 Tm (\(capacite supposee de choisir\). Une contrainte n'a pas) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 581 Tm (toujours le meme statut qu'une determination.) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 543 Tm (EXEMPLE GUIDE) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 521 Tm (Un eleve peut choisir de suivre une regle qu'il comprend) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 504 Tm (plutot que ceder a une impulsion.) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 466 Tm (PIEGE A EVITER) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 444 Tm (Ne pas reduire la liberte a faire tout ce qu'on veut.) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 406 Tm (A TOI DE JOUER + CORRECTION) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 384 Tm (Obeir a une loi exclut-il toute liberte ?) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 367 Tm (Correction : non necessairement. Une loi legitime peut) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 350 Tm (proteger les libertes ; questionner consentement et autonomie.) Tj ET
+0.09 0.41 0.38 rg BT /F2 11 Tf 1 0 0 1 38 312 Tm (DEFI SUPPLEMENTAIRE) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 290 Tm (Construire une problematique : sommes-nous libres de nos desirs ?) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 273 Tm (Le desir semble exprimer la volonte mais peut etre faconne) Tj ET
+0.08 0.14 0.23 rg BT /F1 12 Tf 1 0 0 1 38 256 Tm (par des causes non choisies ; examiner la maitrise reflechie.) Tj ET
+0.08 0.14 0.23 rg BT /F1 9 Tf 1 0 0 1 38 35 Tm (Ressource gratuite - Version pilote de relecture, non validee par un enseignant.) Tj ET
+0.08 0.14 0.23 rg BT /F2 10 Tf 1 0 0 1 534 35 Tm (3) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000272 00000 n 
+0000000408 00000 n 
+0000002636 00000 n 
+0000002772 00000 n 
+0000005074 00000 n 
+0000005211 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+7548
+%%EOF
