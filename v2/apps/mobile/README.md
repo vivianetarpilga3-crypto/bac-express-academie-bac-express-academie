@@ -1,28 +1,28 @@
-# Bac Express V5 — Mobile Lab 0.1
-Mobile-first vertical slice (Expo SDK 54, React Native). Isolated feature branch; not production.
-
-## Run
-From repository root:
+# Mobile 0.3 — test Expo Go sur téléphone
+Périmètre : dérivation, fonctions, suites. 6 difficultés / 30 QCM originaux non relus. Aucun OCR ni appel IA, aucun upload, aucun cloud. Le choix du chapitre et de la difficulté déclenche le parcours, pas le contenu de la photo.
+## Lancement
+Sur ordinateur avec Node.js 20.19+ et Git :
 ```sh
-node v2/packages/learning-engine/mobile-slice.test.mjs
-cd v2/apps/mobile
+git clone --branch feature/mobile-0.3-guided-rescue https://github.com/vivianetarpilga3-crypto/bac-express-academie-bac-express-academie.git
+cd bac-express-academie-bac-express-academie/v2/apps/mobile
 npm install
 npx expo install --check
-npx expo start
-# web: npx expo export --platform web
+npm test
+npx expo start --go
 ```
-SDK 54 selected for compatibility with the documented iOS Expo Go distribution; update before store submission as necessary. Dependency ranges are not a reproducible lockfile: generate and review package-lock.json after a successful install. No native binary built yet.
-
-## Implemented
-- Responsive React Native screens: Today, Rescue, Agent activity, Progress; system/manual light-dark themes.
-- Photo picker and camera preview, no upload, no OCR, no LLM, no persistent photo URI in app state. OS image-picker temporary files may remain under OS cache management. Use fictitious documents only.
-- Rescue scenario independent from selected image. Synthetic example opens a suspected skill.
-- Deterministic recommendation for 5/15/30 min budgets, energy preference, nine original draft MCQs across Maths, SVT, Philosophy. One graded question per session; durations are target budgets not delivered course lengths. Hints counted as assisted attempts. 24h cap of two attempts per skill in the lab. Delayed review due dates and two distinct-from-last delayed checks; not validated FSRS nor evidence of full curriculum mastery.
-- Local attempt deduplication, conflict rejection, revision ledger and journal. SQLite on native; browser localStorage for web preview. No auth, durable server or cross-device sync; do not enter real student data. In-progress session is not restored after closing; persisted completed attempts are.
-- No billing, no remote AI, no background worker, no external notification, no score prediction.
-
-## Test evidence
-21 pure JS assertions were executed in an isolated JS runtime before commits. Covers selection, budget, grading, delayed repair, idempotency, invalid input and anti-loop. Native device tests, Metro build and camera permission checks must be verified separately. 
-Manual acceptance: open app, switch theme, choose sample Rescue, start AutoPilot, answer with/without hint, see journal and progress, close/reopen, check saved results, reset locally. Test camera denied and image cancellation. Run offline; no network upload. Verify large text and screen readers. 
-## Next
-Connect to typed /v2 API contracts; implement identity/consent, PostgreSQL and outbox, policy/undo, real FSRS and reviewed item corpus. Connect multimodal API only after explicit budget and privacy approvals. Public preview is synthetic and must not be used by real learners. Existing main/Render services remain untouched.
+Scanner le QR avec Appareil photo sur iPhone / Expo Go sur Android. Même Wi-Fi. Expo SDK 54 : version Expo Go compatible nécessaire (iOS App Store, Android depuis https://expo.dev/go). Si LAN impossible, utiliser un tunnel seulement si disponible et sans frais.
+## Grille de validation physique — à remplir, aucun résultat présumé
+Appareil / OS / version Expo Go / commit / heure :
+- [ ] Démarrage sans erreur ; thème jour/nuit.
+- [ ] Rescue -> caméra autorisée, photo fictive lisible, aperçu.
+- [ ] Caméra refusée / annulation / galerie / continuer sans photo.
+- [ ] Dérivation -> Dériver une puissance (deux choix).
+- [ ] Diagnostic -> correction -> règle -> exercice guidé -> variante sans règle -> bilan.
+- [ ] Enregistrer -> Aujourd'hui / Agent / Progrès ; aucun score autonome différé ajouté.
+- [ ] Quitter et relancer : résultat conservé, photo non enregistrée dans SQLite.
+- [ ] En mode avion après chargement du bundle, faire un parcours non encore traité et vérifier l'enregistrement.
+- [ ] AutoPilot propose un autre parcours avant l'échéance ; pas de doublon après double tap.
+- [ ] Vérification différée après 24 h, puis 3 jours après réussite autonome ; échec/indice ne valide pas. Pas de changement manuel de l'horloge sur le téléphone des élèves.
+- [ ] Sur iOS ET Android ; noter les blocages et le temps jusqu'à la fin.
+## Limites
+Temps/énergie déclarés sans modification réelle de la longueur dans ce mini corpus. Pas de FSRS, pas d'undo de planning ni de notification en arrière-plan, pas de test réel ni de corpus relu. Expo Go charge le bundle via Metro : ne pas confondre mode avion après chargement et lancement à froid sans réseau. Les fichiers temporaires de la caméra relèvent du cache OS. Ne pas utiliser de copies identifiantes. Préparer le protocole 5 élèves après validation physique des points 1/2, avec consentements requis et accord pédagogique. Anciennes données 0.1 isolées, pas migrées.
