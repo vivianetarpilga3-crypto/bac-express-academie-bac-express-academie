@@ -1,0 +1,27 @@
+import { emptyMastery, applyEvidence, proposePlan, canApprove } from "./agent-core.mjs";
+const test=(name,fn)=>{if(!fn())throw Error("FAIL "+name);results.push(name)};
+const results=[];
+const initial=emptyMastery();
+const mastered={mastery:0.9,evidenceCount:6,successRun:3,nextReview:"2027-01-20",lastPractice:"2027-01-01"};
+const weak={mastery:0.2,evidenceCount:3,successRun:0,nextReview:"2027-01-05",lastPractice:"2027-01-04"};
+const skill=(id,coefficient,examDate,evidence)=>({id,subject:"TEST",coefficient,examDate,evidence});
+const params={today:"2027-01-10",baseVersion:3,skills:[skill("weak",16,"2027-01-14",weak),skill("strong",8,"2027-02-01",mastered)],slots:[{id:"s1",date:"2027-01-10",minutes:25},{id:"s2",date:"2027-01-11",minutes:40}]};
+const p=proposePlan(params);
+test("weak skill first",()=>p.tasks[0].skillId==="weak"&&p.tasks[0].mode==="retrieval");
+test("capacity respected",()=>p.tasks.every((t,i)=>t.minutes===params.slots[i].minutes));
+test("deterministic",()=>JSON.stringify(p)===JSON.stringify(proposePlan(params)));
+test("approval required",()=>p.requiresApproval&&canApprove(p,3)&&!canApprove(p,4));
+test("no evidence is unknown",()=>initial.mastery===null&&initial.evidenceCount===0);
+test("diagnostic first",()=>proposePlan({...params,skills:[skill("new",16,"2027-01-15",initial)]}).tasks[0].mode==="diagnostic");
+test("do not plan after exam",()=>proposePlan({...params,skills:[skill("past",16,"2027-01-10",weak)]}).tasks.length===0);
+test("coefficient matters",()=>proposePlan({...params,skills:[skill("low",8,"2027-02-01",weak),skill("high",16,"2027-02-01",weak)]}).tasks[0].skillId==="high");
+test("urgency matters",()=>proposePlan({...params,skills:[skill("far",16,"2027-03-01",weak),skill("near",16,"2027-01-13",weak)]}).tasks[0].skillId==="near");
+test("failed attempt schedules tomorrow",()=>applyEvidence(mastered,{score:0,withHint:false,date:"2027-01-10"}).nextReview==="2027-01-11");
+test("hint caps quality",()=>applyEvidence(initial,{score:1,withHint:true,date:"2027-01-10"}).successRun===0);
+test("spaced repetition grows",()=>{const a=applyEvidence(initial,{score:1,withHint:false,date:"2027-01-10"});return applyEvidence(a,{score:1,withHint:false,date:"2027-01-11"}).nextReview==="2027-01-14"});
+test("input state preserved",()=>initial.mastery===null&&mastered.mastery===0.9&&weak.evidenceCount===3);
+test("duplicate dates rejected",()=>{try{proposePlan({...params,slots:[params.slots[0],{...params.slots[0],id:"x"}]});return false}catch{return true}});
+test("invalid calendar date rejected",()=>{try{proposePlan({...params,today:"2027-02-30"});return false}catch{return true}});
+test("negative score rejected",()=>{try{applyEvidence(initial,{score:-1,withHint:false,date:"2027-01-10"});return false}catch{return true}});
+
+console.log(results.length+" tests passed");
