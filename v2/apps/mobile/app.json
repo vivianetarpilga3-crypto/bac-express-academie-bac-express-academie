@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Bac Express — Mobile Lab",
+    "slug": "bac-express-mobile-lab",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "fr.bacexpress.mobilelab"
+    },
+    "android": {
+      "package": "fr.bacexpress.mobilelab"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choisir une copie fictive pour prévisualisation locale.",
+          "cameraPermission": "Photographier une copie fictive pour le test local.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-sqlite"
+    ]
+  }
+}
