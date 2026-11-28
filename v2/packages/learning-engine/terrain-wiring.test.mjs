@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const app=readFileSync(new URL("../../apps/mobile/App.js",import.meta.url),"utf8");
+const chapter=readFileSync(new URL("../../apps/mobile/src/ChapterWorkspace.js",import.meta.url),"utf8");
+assert.ok(!/import\s+ManualBridge|<ManualBridge\b/.test(chapter),"manual bridge must not be mounted or imported");
+assert.match(app,/await commit\(s=>startDraft\(/);
+assert.match(app,/await commit\(s=>stepDraft\(/);
+assert.match(app,/await commit\(s=>completeDraft\(/);
+assert.match(app,/await commit\(s=>abandonDraft\(/);
+assert.match(app,/const draft=recoverDraft\(s\)/);
+assert.match(app,/await save\(next\);current\.current=next;setData\(next\)/);
+assert.match(app,/\['lesson','practice','feedback','done'\]\.includes\(flow\.phase\)/);
+assert.match(app,/fsrsShadow\(next\.lockedContext,next\.attempts/);
+assert.match(chapter,/<ReasoningReplay\b/);
+assert.match(chapter,/previewFromAsset\(a\)/);
+assert.match(chapter,/onConfirm\(x,source==='photo_manual'\?photo:null\)/);
+console.log("Terrain wiring checks passed (source-level only)");

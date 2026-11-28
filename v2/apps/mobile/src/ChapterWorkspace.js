@@ -3,14 +3,14 @@ import {View,Text,Pressable,TextInput,Image,Linking,Platform} from 'react-native
 import * as ImagePicker from 'expo-image-picker';
 import ExamMedia from './ExamMedia';
 import LearningLoop from './LearningLoop';
-import ManualBridge from './ManualBridge';
+import {previewFromAsset} from '../../../packages/learning-engine/rescue-draft.mjs';
 import ReasoningReplay from './ReasoningReplay';
 import {mediaFor} from '../../../packages/learning-engine/exam-media.mjs';
 import {CATALOG,SUBJECTS,MODES,lookup,confirmContext,lockedPlan,coach,gradePractice,scopedTopics,lockedSubplan} from '../../../packages/learning-engine/chapter-lock.mjs';
 
-export default function ChapterWorkspace({context,onConfirm,onMathRepair,onReview,onStudy,recommendation,onAutoPilot,repairState,revision=0,attempts=[],stressZero,onStressZero,c,styles,busy,disabled}){
+export default function ChapterWorkspace({context,courseImage,onConfirm,onMathRepair,onReview,onStudy,recommendation,onAutoPilot,repairState,revision=0,attempts=[],stressZero,onStressZero,c,styles,busy,disabled}){
  const [editing,setEditing]=useState(!context),[subject,setSubject]=useState(null),[chapter,setChapter]=useState(null),[source,setSource]=useState("selection"),[photo,setPhoto]=useState(null),[excerpt,setExcerpt]=useState(""),[mode,setMode]=useState(null),[tone,setTone]=useState("neutral"),[assistant,setAssistant]=useState(false),[reply,setReply]=useState(""),[result,setResult]=useState(null),[writing,setWriting]=useState(""),[method,setMethod]=useState("dissertation"),[marked,setMarked]=useState([]),[copy,setCopy]=useState(null),[errorNote,setErrorNote]=useState(""),[notice,setNotice]=useState(""),[picking,setPicking]=useState(false);
- const gate=useRef(false);const [showOther,setShowOther]=useState(false);
+ const gate=useRef(false);const [showOther,setShowOther]=useState(false),[showCourse,setShowCourse]=useState(false);
  const text=(v,style={})=><Text style={[styles.text,{color:c.ink},style]}>{v}</Text>;
  const muted=v=>text(v,{color:c.muted,fontSize:13,lineHeight:19});
  const heading=v=>text(v,{fontSize:24,lineHeight:30,fontWeight:"800"});
@@ -23,15 +23,15 @@ export default function ChapterWorkspace({context,onConfirm,onMathRepair,onRevie
   if(gate.current)return;gate.current=true;setPicking(true);setNotice("");
   try{
    if(camera&&Platform.OS!=="web"){const p=await ImagePicker.requestCameraPermissionsAsync();if(!p.granted){setNotice("Caméra refusée : tu peux importer une image ou saisir un extrait.");return}}
-   const options={mediaTypes:["images"],quality:0.7,exif:false,base64:false};
+   const options={mediaTypes:["images"],quality:isCopy?0.7:0.45,exif:false,base64:!isCopy};
    const r=await(camera?ImagePicker.launchCameraAsync(options):ImagePicker.launchImageLibraryAsync(options));
    if(!r.canceled){const a=r.assets[0];if(a.fileSize&&a.fileSize>8*1024*1024){setNotice("Image trop volumineuse (8 Mo max).");return}
-    if(isCopy)setCopy(a.uri);else{setPhoto(a.uri);setSource("photo_manual")}}
-  }catch{setNotice("Capture indisponible sur cet appareil.")}finally{gate.current=false;setPicking(false)}
+    if(isCopy)setCopy(a.uri);else{setPhoto(previewFromAsset(a));setSource("photo_manual")}}
+  }catch(e){setNotice(e.message||"Capture indisponible sur cet appareil.")}finally{gate.current=false;setPicking(false)}
  }
  async function confirm(t){
   if(gate.current)return;gate.current=true;
-  try{const x=confirmContext({topic:t.id,subject,chapter,point:t.point,session:2027,confirmed:true,method:source});const ok=await onConfirm(x);if(ok){setEditing(false);clearMode();setPhoto(null);setExcerpt("");setNotice("")}}catch(e){setNotice(e.message)}finally{gate.current=false}
+  try{const x=confirmContext({topic:t.id,subject,chapter,point:t.point,session:2027,confirmed:true,method:source});const ok=await onConfirm(x,source==='photo_manual'?photo:null);if(ok){setEditing(false);clearMode();setPhoto(null);setExcerpt("");setShowCourse(false);setNotice("")}}catch(e){setNotice(e.message)}finally{gate.current=false}
  }
  async function chooseMode(m){if(gate.current)return;gate.current=true;try{if(await onStudy(context.topic)){clearMode();setMode(m)}}finally{gate.current=false}}
  const t=context&&lookup(context.topic);
@@ -45,11 +45,12 @@ export default function ChapterWorkspace({context,onConfirm,onMathRepair,onRevie
  return <>
  {!!notice&&card(text(notice))}
  {editing||!t?<>{label("MON COURS · TERMINALE 2027")}{heading("Montre-moi où tu en es.")}
- {card(<>{photo&&preview(photo)}{button("Photographier mon cours",()=>pick(true),true)}{button("Importer une image",()=>pick(false))}{button(source==="excerpt_manual"?"Fermer l’extrait":"Coller un extrait",()=>setSource(source==="excerpt_manual"?"selection":"excerpt_manual"))}{source==="excerpt_manual"&&input(excerpt,setExcerpt,"Extrait anonymisé du cours")}{muted("Photo ou extrait : aperçu local, sans analyse IA. Aucun contenu brut n’est conservé. Pour un PDF, colle un extrait. Sélectionne uniquement le point effectivement étudié.")}</>)}
+ {card(<>{photo&&preview(photo)}{button("Photographier mon cours",()=>pick(true),true)}{button("Importer une image",()=>pick(false))}{button(source==="excerpt_manual"?"Fermer l’extrait":"Coller un extrait",()=>setSource(source==="excerpt_manual"?"selection":"excerpt_manual"))}{source==="excerpt_manual"&&input(excerpt,setExcerpt,"Extrait anonymisé du cours")}{muted("Photo : aperçu conservé uniquement sur cet appareil, sans analyse IA. Extrait non conservé. Un nouveau cours ou l’effacement des données supprime l’ancien aperçu. Pour un PDF, colle un extrait. Sélectionne uniquement le point effectivement étudié.")}</>)}
  {card(<>{label("MATIÈRE")}{SUBJECTS.map(([id,title])=>button(title,()=>{setSubject(id);setChapter(null)},subject===id,false,id))}{subject&&<>{label("CHAPITRE")}{chapters.map(([id,title])=>button(title,()=>setChapter(id),chapter===id,false,id))}</>}{chapter&&<>{label("DERNIER POINT ÉTUDIÉ")}{CATALOG.filter(x=>x.subject===subject&&x.chapter===chapter).sort((a,b)=>{const order=['reference','position','velocity','acceleration','uniform','uniform_accel','dream_freedom','dream_desire','dream_virtue'];return order.indexOf(a.id)-order.indexOf(b.id)}).map(x=>button(x.point,()=>confirm(x),true,source==="excerpt_manual"&&!excerpt.trim(),x.id))}</>}{muted("Si ton point n’est pas proposé, n’en choisis pas un autre : le corpus est incomplet.")}{context&&button("Conserver mon chapitre actuel",()=>setEditing(false))}</>)}</>
  :<>{label(SUBJECTS.find(x=>x[0]===t.subject)[1].toUpperCase()+" · "+t.chapterTitle)}{heading(t.point)}
  {muted("Point d’arrêt confirmé · référence pédagogique originale, pas une synthèse de ton document.")}
- {!mode?card(<>{label('AUTOPILOT · POINT CONFIRMÉ')}{recommendation&&['rescue','review','extended_rescue','extended_review'].includes(recommendation.kind)?button(['review','extended_review'].includes(recommendation.kind)?'Reprendre ma vérification':'Commencer ma séance guidée',()=>onAutoPilot(recommendation),true):muted(recommendation?.kind==='wait'?'Prochain rappel prévu : '+new Date(recommendation.dueAt).toLocaleDateString('fr-FR')+'. Tu peux revoir le cours.':recommendation?.kind==='consolidated'?'Deux vérifications différées réussies.':recommendation?.kind==='method_reviewed'?'Méthode retravaillée, sans note automatique.':'Aucune nouvelle variante disponible.')}{button(stressZero?'Désactiver le mode Stress Zéro':'Mode Stress Zéro',onStressZero)}{stressZero&&muted('Une seule mission proposée. Tu peux arrêter sans pénalité ; aucune durée garantie.')}{stressZero&&!showOther?button("Autres parcours",()=>setShowOther(true)):<>{heading("Ou choisir un parcours")}{MODES.map(([id,title])=>button(title,()=>chooseMode(id),false,false,id))}{stressZero&&button("Masquer les autres parcours",()=>setShowOther(false))}</>}{button("Changer de cours",()=>{clearMode();setEditing(true);setSubject(null);setChapter(null);setSource("selection")})}</>):<>
+ {courseImage&&(!mode||mode==='understand'||mode==='memorize'||mode==='repair')&&card(<>{button(showCourse?'Masquer mon cours':'Revoir mon cours',()=>setShowCourse(v=>!v))}{showCourse&&preview(courseImage)}</>)}
+ {!mode?card(<>{label('AUTOPILOT · POINT CONFIRMÉ')}{recommendation&&['rescue','review','extended_rescue','extended_review'].includes(recommendation.kind)?button(['review','extended_review'].includes(recommendation.kind)?'Reprendre ma vérification':'Commencer ma séance guidée',()=>onAutoPilot(recommendation),true):muted(recommendation?.kind==='wait'?'Prochain rappel prévu : '+new Date(recommendation.dueAt).toLocaleDateString('fr-FR')+'. Tu peux revoir le cours.':recommendation?.kind==='consolidated'?'Deux vérifications différées réussies.':recommendation?.kind==='method_reviewed'?'Méthode retravaillée, sans note automatique.':'Aucune nouvelle variante disponible.')}{button(stressZero?'Désactiver le mode Stress Zéro':'Mode Stress Zéro',onStressZero)}{stressZero&&muted('Une seule mission proposée. Tu peux arrêter sans pénalité ; aucune durée garantie.')}{stressZero&&!showOther?button("Autres parcours",()=>setShowOther(true)):<>{heading("Ou choisir un parcours")}{MODES.map(([id,title])=>button(title,()=>chooseMode(id),false,false,id))}{stressZero&&button("Masquer les autres parcours",()=>setShowOther(false))}</>}{button("Changer de cours",()=>{clearMode();setEditing(true);setSubject(null);setChapter(null);setSource("selection");setPhoto(null);setShowCourse(false)})}</>):<>
  {card(<>{label(MODES.find(x=>x[0]===mode)[1].toUpperCase())}
  {mode==="understand"&&<>{heading("L’essentiel")}{scopedTopics(context).map(id=>{const plan=lockedSubplan(context,id,"understand");return <View key={id} style={{gap:6}}>{label(lookup(id).point)}{text(plan.summary)}{text(plan.method)}</View>})}</>}
  {mode==="memorize"&&<>{heading(isPhilo?"Notions à maîtriser":"Règle à maîtriser")}{scopedTopics(context).map(id=>{const plan=lockedSubplan(context,id,"memorize");return <View key={id} style={{gap:6}}>{label(lookup(id).point)}{text(plan.rule)}{text(plan.method)}</View>})}{muted("Les démonstrations non disponibles ne sont pas inventées.")}</>}
@@ -63,7 +64,7 @@ export default function ChapterWorkspace({context,onConfirm,onMathRepair,onRevie
  {mode==="practice"&&!p.annale&&muted("Aucune annale vérifiée pour ce point précis : exercice original uniquement.")}
  </>}
  </>)}
- {card(<>{button(assistant?"Fermer l’assistante":"Demander à l’assistante du chapitre",()=>{setAssistant(!assistant);setReply("")})}{assistant&&<>{muted("Aide contextuelle locale, pas une IA conversationnelle.")}{button(tone==="neutral"?"Activer le ton taquin":"Revenir au ton sérieux",()=>{setTone(tone==="neutral"?"fun":"neutral");setReply("")})}{[["rule","Rappelle-moi la règle"],["method","Explique la méthode"],["next","Quelle est la prochaine étape ?"],["error","Je bloque"]].map(([id,title])=>button(title,()=>setReply(coach(context,mode,id,tone)),false,false,id))}{!!reply&&text(reply)}<ManualBridge key={context.topic+':'+revision} context={context} revision={revision} c={c} styles={styles} busy={busy||disabled}/></>}</>)}
+ {card(<>{button(assistant?"Fermer l’assistante":"Demander à l’assistante du chapitre",()=>{setAssistant(!assistant);setReply("")})}{assistant&&<>{muted("Aide contextuelle locale, pas une IA conversationnelle.")}{button(tone==="neutral"?"Activer le ton taquin":"Revenir au ton sérieux",()=>{setTone(tone==="neutral"?"fun":"neutral");setReply("")})}{[["rule","Rappelle-moi la règle"],["method","Explique la méthode"],["next","Quelle est la prochaine étape ?"],["error","Je bloque"]].map(([id,title])=>button(title,()=>setReply(coach(context,mode,id,tone)),false,false,id))}{!!reply&&text(reply)}</>}</>)}
  {button("Choisir un autre parcours du même chapitre",clearMode)}
  </>}</>}
  </>;

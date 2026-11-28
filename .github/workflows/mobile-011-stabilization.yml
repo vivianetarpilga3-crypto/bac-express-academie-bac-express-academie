@@ -1,0 +1,33 @@
+name: Mobile 0.11 stabilization checks
+on:
+  push:
+    branches: [fix/mobile-0.11-rescue-preview-privacy]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: v2/apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npx expo install --check
+      - run: npx expo export --platform web --output-dir dist-web
+      - run: npx expo export --platform ios --output-dir dist-ios
+      - run: npx expo export --platform android --output-dir dist-android
+      - name: Generate teacher review from source
+        run: node v2/docs/generate-teacher-review.mjs teacher-review
+        working-directory: .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bac-express-011-teacher-review
+          path: teacher-review
+          if-no-files-found: error
+          retention-days: 7
