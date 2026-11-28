@@ -50,6 +50,6 @@ export function submitExtended(state,a){
  const status=verified>=2?"consolidated":written&&completed>=2?"method_reviewed":remaining?"review":"needs_content";
  const next={state:status,dueAt:a.now+(delayed&&(autonomous||selfCheck)?3:1)*DAY,verified,completed,used};
  const event={id:a.id,type:written?"written.self_check":"extended.graded",topic:c.topic,at:a.now,signature};
- const attempt={operationId:a.id,topic:c.topic,itemId:item.id,at:a.now,phase:delayed?"delayed":"guided",correct,autonomous,assisted:a.assisted||!delayed,selfCheck:written?selfCheck:null};
+ const attempt={operationId:a.id,topic:c.topic,itemId:item.id,at:a.now,phase:delayed?"delayed":"guided",selected:written?null:value,correct,autonomous,assisted:a.assisted||!delayed,selfCheck:written?selfCheck:null};
  return {...state,version:state.version+1,extendedRepairs:{...state.extendedRepairs,[c.topic]:next},attempts:[...state.attempts,attempt],events:[...state.events,event]};
 }
