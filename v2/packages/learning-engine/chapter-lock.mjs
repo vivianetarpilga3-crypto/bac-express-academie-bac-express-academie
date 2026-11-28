@@ -3,6 +3,8 @@ import {ANNALES} from "./course-first.mjs";
 import {COURSE_EXTENSIONS,COURSE_ORDER,visiblePrefix} from "./course-extensions.mjs";
 export const MODES=[["understand","Comprendre le cours"],["memorize","Formules et notions"],["practice","S’entraîner"],["repair","Réparer / prochain DST"]];
 const mathExtras={
+ tangent:["Lire la pente et le point de contact","f(x)=x². Tangente en 2 ?",["y=4x+4","y=4x−4","y=2x"],1,"4+4(x−2)=4x−4."],
+ sign:["Repérer le zéro et les signes","f(x)=x+4. Quel est son zéro ?",["−4","4","0"],0,"x+4=0."],
  power:["La règle des puissances","Dériver 7x².",["7x","14x","14x²"],1,"7 × 2x = 14x."],
  sum:["Linéarité de la dérivation","Dériver x²+8x−6.",["2x+8","2x−6","x+8"],0,"On dérive chaque terme ; la constante disparaît."],
  image:["Substitution et parenthèses","f(x)=x²−2x. Calculer f(−1).",["−1","3","−3"],1,"(−1)²−2(−1)=3."],
