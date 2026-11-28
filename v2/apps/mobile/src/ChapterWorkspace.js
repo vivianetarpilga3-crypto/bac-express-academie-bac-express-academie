@@ -3,12 +3,35 @@ import {View,Text,Pressable,TextInput,Image,Linking,Platform} from 'react-native
 import * as ImagePicker from 'expo-image-picker';
 import ExamMedia from './ExamMedia';
 import LearningLoop from './LearningLoop';
-import {previewFromAsset} from '../../../packages/learning-engine/rescue-draft.mjs';
+import {previewFromAsset,validatePreviews,MAX_COURSE_PHOTOS,MAX_COURSE_PREVIEW_CHARS} from '../../../packages/learning-engine/rescue-draft.mjs';
 import ReasoningReplay from './ReasoningReplay';
 import {mediaFor} from '../../../packages/learning-engine/exam-media.mjs';
 import {CATALOG,SUBJECTS,MODES,lookup,confirmContext,lockedPlan,coach,gradePractice,scopedTopics,lockedSubplan} from '../../../packages/learning-engine/chapter-lock.mjs';
 
-export default function ChapterWorkspace({context,courseImage,onConfirm,onMathRepair,onReview,onStudy,recommendation,onAutoPilot,repairState,revision=0,attempts=[],stressZero,onStressZero,c,styles,busy,disabled}){
+// Web only: resize local images if needed, never retrieve an external URL.
+async function localCoursePage(asset,budget){
+ if(Platform.OS!=='web')return previewFromAsset(asset);
+ try{const uri=previewFromAsset(asset);if(uri.length<=budget)return uri}catch{}
+ let source=asset.uri,revoke=null;
+ if(asset.file){source=globalThis.URL.createObjectURL(asset.file);revoke=source}
+ try{
+  if(typeof source!=='string'||!(/^(data:image\/|blob:)/i.test(source)))throw Error("Image locale incompatible.");
+  const image=new globalThis.Image();
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error("Image illisible sur ce navigateur."));image.src=source});
+  if(!image.naturalWidth||!image.naturalHeight)throw Error("Image illisible.");
+  const canvas=globalThis.document.createElement('canvas'),ctx=canvas.getContext('2d');
+  if(!ctx)throw Error("Compression locale indisponible.");
+  for(const maxSide of [1800,1500,1200,1000,800]){
+   const scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
+   canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+   for(const quality of [0.85,0.72,0.6]){const uri=canvas.toDataURL('image/jpeg',quality);if(uri.length<=budget)return previewFromAsset({uri})}
+  }
+  throw Error("Photos trop volumineuses. Sélectionne moins de pages.");
+ }finally{if(revoke)globalThis.URL.revokeObjectURL(revoke)}
+}
+
+export default function ChapterWorkspace({context,courseImages,onConfirm,onMathRepair,onReview,onStudy,recommendation,onAutoPilot,repairState,revision=0,attempts=[],stressZero,onStressZero,c,styles,busy,disabled}){
  const [editing,setEditing]=useState(!context),[subject,setSubject]=useState(null),[chapter,setChapter]=useState(null),[source,setSource]=useState("selection"),[photo,setPhoto]=useState(null),[excerpt,setExcerpt]=useState(""),[mode,setMode]=useState(null),[tone,setTone]=useState("neutral"),[assistant,setAssistant]=useState(false),[reply,setReply]=useState(""),[result,setResult]=useState(null),[writing,setWriting]=useState(""),[method,setMethod]=useState("dissertation"),[marked,setMarked]=useState([]),[copy,setCopy]=useState(null),[errorNote,setErrorNote]=useState(""),[notice,setNotice]=useState(""),[picking,setPicking]=useState(false);
  const gate=useRef(false);const [showOther,setShowOther]=useState(false),[showCourse,setShowCourse]=useState(false);
  const text=(v,style={})=><Text style={[styles.text,{color:c.ink},style]}>{v}</Text>;
@@ -23,10 +46,20 @@ export default function ChapterWorkspace({context,courseImage,onConfirm,onMathRe
   if(gate.current)return;gate.current=true;setPicking(true);setNotice("");
   try{
    if(camera&&Platform.OS!=="web"){const p=await ImagePicker.requestCameraPermissionsAsync();if(!p.granted){setNotice("Caméra refusée : tu peux importer une image ou saisir un extrait.");return}}
-   const options={mediaTypes:["images"],quality:isCopy?0.7:0.45,exif:false,base64:!isCopy};
+   const multi=!camera&&!isCopy;
+   const options={mediaTypes:["images"],quality:isCopy?0.7:0.45,exif:false,base64:!isCopy,...(multi?{allowsMultipleSelection:true,selectionLimit:MAX_COURSE_PHOTOS,orderedSelection:true}: {})};
    const r=await(camera?ImagePicker.launchCameraAsync(options):ImagePicker.launchImageLibraryAsync(options));
-   if(!r.canceled){const a=r.assets[0];if(a.fileSize&&a.fileSize>8*1024*1024){setNotice("Image trop volumineuse (8 Mo max).");return}
-    if(isCopy)setCopy(a.uri);else{setPhoto(previewFromAsset(a));setSource("photo_manual")}}
+   if(!r.canceled){
+    const assets=r.assets||[];
+    if(!assets.length||assets.length>(multi?MAX_COURSE_PHOTOS:1))throw Error("Sélectionne au maximum "+(multi?MAX_COURSE_PHOTOS:1)+" photo(s).");
+    if(assets.some(a=>a.fileSize&&a.fileSize>8*1024*1024))throw Error("Une photo dépasse 8 Mo. Réduis sa taille.");
+    if(isCopy)setCopy(assets[0].uri);
+    else{
+     const pages=[];const budget=Math.floor(MAX_COURSE_PREVIEW_CHARS/assets.length);
+     for(const a of assets)pages.push(await localCoursePage(a,budget));
+     const valid=validatePreviews(pages);setPhoto(valid);setSource("photo_manual");
+    }
+   }
   }catch(e){setNotice(e.message||"Capture indisponible sur cet appareil.")}finally{gate.current=false;setPicking(false)}
  }
  async function confirm(t){
@@ -45,11 +78,11 @@ export default function ChapterWorkspace({context,courseImage,onConfirm,onMathRe
  return <>
  {!!notice&&card(text(notice))}
  {editing||!t?<>{label("MON COURS · TERMINALE 2027")}{heading("Montre-moi où tu en es.")}
- {card(<>{photo&&preview(photo)}{button("Photographier mon cours",()=>pick(true),true)}{button("Importer une image",()=>pick(false))}{button(source==="excerpt_manual"?"Fermer l’extrait":"Coller un extrait",()=>setSource(source==="excerpt_manual"?"selection":"excerpt_manual"))}{source==="excerpt_manual"&&input(excerpt,setExcerpt,"Extrait anonymisé du cours")}{muted("Photo : aperçu conservé uniquement sur cet appareil, sans analyse IA. Extrait non conservé. Un nouveau cours ou l’effacement des données supprime l’ancien aperçu. Pour un PDF, colle un extrait. Sélectionne uniquement le point effectivement étudié.")}</>)}
+ {card(<>{photo&&photo.map((uri,i)=><View key={i}>{muted('Page '+(i+1)+' / '+photo.length)}{preview(uri)}</View>)}{button("Photographier mon cours",()=>pick(true),true)}{button("Importer des photos (1 à 5)",()=>pick(false))}{button(source==="excerpt_manual"?"Fermer l’extrait":"Coller un extrait",()=>setSource(source==="excerpt_manual"?"selection":"excerpt_manual"))}{source==="excerpt_manual"&&input(excerpt,setExcerpt,"Extrait anonymisé du cours")}{muted("Photos : aperçus locaux, sans analyse IA. Jusqu’à 5 pages par sélection ; une nouvelle sélection remplace le lot. Extrait non conservé. Un nouveau cours ou l’effacement des données supprime les anciens aperçus. Pour un PDF, colle un extrait. Sélectionne uniquement le point effectivement étudié.")}</>)}
  {card(<>{label("MATIÈRE")}{SUBJECTS.map(([id,title])=>button(title,()=>{setSubject(id);setChapter(null)},subject===id,false,id))}{subject&&<>{label("CHAPITRE")}{chapters.map(([id,title])=>button(title,()=>setChapter(id),chapter===id,false,id))}</>}{chapter&&<>{label("DERNIER POINT ÉTUDIÉ")}{CATALOG.filter(x=>x.subject===subject&&x.chapter===chapter).sort((a,b)=>{const order=['reference','position','velocity','acceleration','uniform','uniform_accel','dream_freedom','dream_desire','dream_virtue'];return order.indexOf(a.id)-order.indexOf(b.id)}).map(x=>button(x.point,()=>confirm(x),true,source==="excerpt_manual"&&!excerpt.trim(),x.id))}</>}{muted("Si ton point n’est pas proposé, n’en choisis pas un autre : le corpus est incomplet.")}{context&&button("Conserver mon chapitre actuel",()=>setEditing(false))}</>)}</>
  :<>{label(SUBJECTS.find(x=>x[0]===t.subject)[1].toUpperCase()+" · "+t.chapterTitle)}{heading(t.point)}
  {muted("Point d’arrêt confirmé · référence pédagogique originale, pas une synthèse de ton document.")}
- {courseImage&&(!mode||mode==='understand'||mode==='memorize'||mode==='repair')&&card(<>{button(showCourse?'Masquer mon cours':'Revoir mon cours',()=>setShowCourse(v=>!v))}{showCourse&&preview(courseImage)}</>)}
+ {courseImages?.length>0&&(!mode||mode==='understand'||mode==='memorize'||mode==='repair')&&card(<>{button(showCourse?'Masquer mon cours':'Revoir mon cours',()=>setShowCourse(v=>!v))}{showCourse&&courseImages.map((uri,i)=><View key={i}>{muted('Page '+(i+1)+' / '+courseImages.length)}{preview(uri)}</View>)}</>)}
  {!mode?card(<>{label('AUTOPILOT · POINT CONFIRMÉ')}{recommendation&&['rescue','review','extended_rescue','extended_review'].includes(recommendation.kind)?button(['review','extended_review'].includes(recommendation.kind)?'Reprendre ma vérification':'Commencer ma séance guidée',()=>onAutoPilot(recommendation),true):muted(recommendation?.kind==='wait'?'Prochain rappel prévu : '+new Date(recommendation.dueAt).toLocaleDateString('fr-FR')+'. Tu peux revoir le cours.':recommendation?.kind==='consolidated'?'Deux vérifications différées réussies.':recommendation?.kind==='method_reviewed'?'Méthode retravaillée, sans note automatique.':'Aucune nouvelle variante disponible.')}{button(stressZero?'Désactiver le mode Stress Zéro':'Mode Stress Zéro',onStressZero)}{stressZero&&muted('Une seule mission proposée. Tu peux arrêter sans pénalité ; aucune durée garantie.')}{stressZero&&!showOther?button("Autres parcours",()=>setShowOther(true)):<>{heading("Ou choisir un parcours")}{MODES.map(([id,title])=>button(title,()=>chooseMode(id),false,false,id))}{stressZero&&button("Masquer les autres parcours",()=>setShowOther(false))}</>}{button("Changer de cours",()=>{clearMode();setEditing(true);setSubject(null);setChapter(null);setSource("selection");setPhoto(null);setShowCourse(false)})}</>):<>
  {card(<>{label(MODES.find(x=>x[0]===mode)[1].toUpperCase())}
  {mode==="understand"&&<>{heading("L’essentiel")}{scopedTopics(context).map(id=>{const plan=lockedSubplan(context,id,"understand");return <View key={id} style={{gap:6}}>{label(lookup(id).point)}{text(plan.summary)}{text(plan.method)}</View>})}</>}

@@ -1,7 +1,7 @@
 name: Mobile 0.11 stabilization checks
 on:
   push:
-    branches: [fix/mobile-0.11-rescue-preview-privacy]
+    branches: [fix/mobile-0.11-rescue-preview-privacy, fix/mobile-0.11-multi-course-photos]
 permissions:
   contents: read
 jobs:

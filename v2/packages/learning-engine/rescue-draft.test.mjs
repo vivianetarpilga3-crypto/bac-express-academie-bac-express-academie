@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {initial} from "./guided-rescue.mjs";
 import {lookup,confirmContext} from "./chapter-lock.mjs";
 import {selectCourse} from "./course-first.mjs";
-import {startDraft,stepDraft,recoverDraft,completeDraft,abandonDraft,bindPreview,activePreview,previewFromAsset} from "./rescue-draft.mjs";
+import {startDraft,stepDraft,recoverDraft,completeDraft,abandonDraft,bindPreview,activePreview,activePreviews,previewFromAsset,validatePreviews,MAX_COURSE_PHOTOS} from "./rescue-draft.mjs";
 const t=lookup("power"),c=confirmContext({topic:t.id,subject:t.subject,chapter:t.chapter,point:t.point,session:2027,confirmed:true,method:"selection"});
 const s={...initial(),lockedContext:c,contextRevision:1,course:selectCourse(c.topic,"selection")};
 const reload=x=>JSON.parse(JSON.stringify(x));
@@ -51,3 +51,19 @@ for(const id of ["tangent","sign","power","sum","image","variation","arith","geo
  assert.equal(completed.attempts.length,3);
 }
 console.log("All 8 guided maths topics: serialized recovery at every stage");
+
+// Multiple local pages: preserve order, old single-page data, and context scoping.
+const multiPages=[uri,previewFromAsset({base64:"ZGVm"}),previewFromAsset({base64:"Z2hp"})];
+const multiState={...s,coursePreview:bindPreview(c,1,multiPages)};
+assert.deepEqual(activePreviews(reload(multiState)),multiPages);
+assert.deepEqual(activePreviews(reload(p)),[uri]);
+assert.deepEqual(activePreviews({...multiState,contextRevision:2}),[]);
+assert.deepEqual(activePreviews({...multiState,coursePreview:null}),[]);
+assert.equal(activePreview(multiState),uri);
+assert.deepEqual(activePreviews({...s,coursePreview:bindPreview(c,1,[uri])}),[uri]);
+assert.throws(()=>validatePreviews([]));
+assert.throws(()=>validatePreviews(Array(MAX_COURSE_PHOTOS+1).fill(uri)));
+assert.throws(()=>validatePreviews([uri,"https://example.com/image.jpg"]));
+assert.throws(()=>validatePreviews(Array(2).fill("data:image/jpeg;base64,"+"A".repeat(800000))));
+assert.deepEqual(validatePreviews(Array(MAX_COURSE_PHOTOS).fill(uri)),Array(MAX_COURSE_PHOTOS).fill(uri));
+console.log("Multi-page preview: serialization, ordering, legacy migration and limits passed");
