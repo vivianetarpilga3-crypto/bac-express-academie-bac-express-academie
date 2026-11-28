@@ -1,5 +1,5 @@
 import {confirmContext,lookup} from "./chapter-lock.mjs";
-import {MEDIA,mediaFor,gradeMedia,traceProgram,pythonSource} from "./exam-media.mjs";
+import {MEDIA,mediaFor,gradeMedia,traceProgram,pythonSource,nearestGraphPoint} from "./exam-media.mjs";
 const make=id=>{const t=lookup(id);return confirmContext({topic:id,subject:t.subject,chapter:t.chapter,point:t.point,session:2027,confirmed:true,method:"selection"})};
 const tests=[];function test(n,f){if(!f())throw Error(n);tests.push(n)}const rejects=f=>{try{f();return false}catch{return true}};
 test("unique media ids",()=>new Set(MEDIA.map(m=>m.id)).size===MEDIA.length);
@@ -27,4 +27,9 @@ test("threshold cannot loop forever",()=>rejects(()=>traceProgram({initial:0,ste
 test("negative threshold step refused",()=>rejects(()=>traceProgram({initial:0,step:-1,threshold:4,loops:20,op:"threshold"})));
 test("uniform graph locked",()=>mediaFor(make("uniform"),"practice")[0].id==="uniform-motion");
 test("accelerated graph locked",()=>mediaFor(make("uniform_accel"),"practice")[0].id==="accelerated-motion");
+test("complete variations",()=>gradeMedia(make("variation"),"variations-complete",1).correct);
+test("approximate tangent",()=>gradeMedia(make("tangent"),"tangent-approx",0).correct);
+test("touch nearest",()=>nearestGraphPoint(MEDIA.find(m=>m.id==="tangent-approx"),[100,190],p=>p.map(x=>x*100)).point[0]===1);
+test("far touch ignored",()=>nearestGraphPoint(MEDIA.find(m=>m.id==="tangent-approx"),[999,999],p=>p.map(x=>x*100))===null);
+test("invalid touch",()=>rejects(()=>nearestGraphPoint(MEDIA.find(m=>m.id==="tangent-approx"),[NaN,0],p=>p)));
 console.log(tests.length+" exam media tests passed");

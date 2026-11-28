@@ -1,0 +1,18 @@
+import {lookup,confirmContext} from "../learning-engine/chapter-lock.mjs";
+import {beginManual,manualPrompt,finishManual} from "./manual-bridge.mjs";
+const make=id=>{const t=lookup(id);return {contextRevision:2,lockedContext:confirmContext({topic:id,subject:t.subject,chapter:t.chapter,point:t.point,session:2027,confirmed:true,method:"selection"})}};
+const s=make("tangent"),p=beginManual(s,{requestId:"manual-1",mediaId:"tangent"},1000),r=JSON.stringify({schema_version:"2.0",request_id:"manual-1",checkpoint:"tangent",explanation:"Compare les variations horizontale et verticale sur la tangente.",suggested_error:null});
+let count=0;function test(n,f){if(!f())throw Error(n);count++}const reject=f=>{try{f();return false}catch{return true}};
+test("graph exported",()=>p.exchange.object.series.length===2);
+test("prompt names scope",()=>manualPrompt(p).includes("tangent")&&manualPrompt(p).includes("suggested_error=null"));
+test("no profile exported",()=>!manualPrompt(p).includes("studentName"));
+test("valid preview",()=>finishManual(s,p,r,2000).reply.action==="preview_only");
+test("consumed once",()=>reject(()=>finishManual(s,finishManual(s,p,r,2000).pending,r,2001)));
+test("expiry",()=>reject(()=>finishManual(s,p,r,1000+900001)));
+test("clock rollback",()=>reject(()=>finishManual(s,p,r,999)));
+test("revision",()=>reject(()=>finishManual({...s,contextRevision:3},p,r,2000)));
+test("wrong subject",()=>reject(()=>finishManual(make("velocity"),p,r,2000)));
+test("no future media",()=>reject(()=>beginManual(make("velocity"),{requestId:"q",mediaId:"speed"},1000)));
+test("no python without confirmation",()=>reject(()=>beginManual(make("arith"),{requestId:"q",mediaId:"python-threshold"},1000)));
+test("no raw input fields",()=>!Object.hasOwn(p.exchange,"raw"));
+console.log(count+" manual bridge tests passed");

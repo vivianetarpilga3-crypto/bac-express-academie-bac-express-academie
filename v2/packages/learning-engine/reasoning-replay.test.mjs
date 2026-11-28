@@ -1,0 +1,14 @@
+import {lookup,confirmContext} from "./chapter-lock.mjs";
+import {reasoningSteps,replaySteps} from "./reasoning-replay.mjs";
+const make=id=>{const t=lookup(id);return confirmContext({topic:id,subject:t.subject,chapter:t.chapter,point:t.point,session:2027,confirmed:true,method:"selection"})};
+let count=0;function test(n,f){if(!f())throw Error(n);count++}const reject=f=>{try{f();return false}catch{return true}};
+test("tangent steps",()=>reasoningSteps(make("tangent")).length===3);
+test("velocity steps",()=>reasoningSteps(make("velocity")).length===3);
+test("first wrong not last",()=>replaySteps(make("tangent"),[1,0,2]).first.index===1);
+test("no invented error",()=>replaySteps(make("tangent"),[1,2,0]).first===null);
+test("partial not complete",()=>!replaySteps(make("velocity"),[0]).complete);
+test("no future physics",()=>reasoningSteps(make("position")).length===0);
+test("wrong choice refused",()=>reject(()=>replaySteps(make("velocity"),[9])));
+test("philo method not grade",()=>!replaySteps(make("dream_desire"),[0,1]).masteryEvidence);
+test("no free text analysis",()=>reject(()=>replaySteps(make("tangent"),["private"])));
+console.log(count+" reasoning replay tests passed");

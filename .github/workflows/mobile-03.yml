@@ -1,7 +1,7 @@
 name: Mobile 0.3 checks
 on:
   pull_request:
-    branches: [feature/v5-mobile-rescue-autopilot, feature/mobile-0.3-guided-rescue, feature/mobile-0.4-course-first, feature/mobile-0.5-chapter-lock, feature/mobile-0.6-course-coverage, feature/mobile-0.7-autopilot, feature/mobile-0.8-cross-subject-repair, feature/mobile-0.9-exam-media]
+    branches: [feature/v5-mobile-rescue-autopilot, feature/mobile-0.3-guided-rescue, feature/mobile-0.4-course-first, feature/mobile-0.5-chapter-lock, feature/mobile-0.6-course-coverage, feature/mobile-0.7-autopilot, feature/mobile-0.8-cross-subject-repair, feature/mobile-0.9-exam-media, feature/mobile-0.10-learning-loop]
 permissions:
   contents: read
 jobs:
@@ -13,8 +13,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node v2/packages/learning-engine/guided-rescue.test.mjs && node v2/packages/learning-engine/course-first.test.mjs && node v2/packages/learning-engine/chapter-lock.test.mjs && node v2/packages/learning-engine/chapter-autopilot.test.mjs && node v2/packages/learning-engine/extended-repair.test.mjs && node v2/packages/learning-engine/exam-media.test.mjs && node v2/packages/contracts/ai-bridge-v1.test.mjs && node v2/services/ai/coach-gateway.test.mjs && node v2/packages/learning-engine/learning-loop.test.mjs && node v2/packages/contracts/ai-bridge-v2.test.mjs
       - run: npm install --no-audit --no-fund
+        working-directory: v2/apps/mobile
+      - run: npm test
         working-directory: v2/apps/mobile
       - run: npx expo install --check
         working-directory: v2/apps/mobile
