@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from pathlib import Path
 from urllib.parse import urlsplit
+import ai_engine
 BASE=Path(__file__).resolve().parent
 ORIGIN=os.environ.get('RENDER_EXTERNAL_URL','http://localhost:8080').rstrip('/')
 SECURE=ORIGIN.startswith('https://')
@@ -41,6 +42,9 @@ class Handler(BaseHTTPRequestHandler):
  def cookie(self,t,age):return f'{COOKIE}={t}; Path=/; Max-Age={age}; HttpOnly; SameSite=Strict'+('; Secure' if SECURE else '')
  def do_GET(self):
   path=urlsplit(self.path).path
+  if path=='/api/ai/status':return self.respond(200,ai_engine.status())
+  for p,f,m in [('/ai-studio','ai-studio.html','text/html; charset=utf-8'),('/ai-studio.js','ai-studio.js','application/javascript; charset=utf-8'),('/ai-studio.css','ai-studio.css','text/css; charset=utf-8')]:
+   if path==p:return self.respond(200,(BASE/f).read_bytes(),m)
   if path=='/health':return self.respond(200,{'status':'ok','mode':'demo','registration':False,'payments':False})
   for p,f,m in [('/','account.html','text/html; charset=utf-8'),('/account.js','account.js','application/javascript; charset=utf-8'),('/account.css','account.css','text/css; charset=utf-8')]:
    if path==p:return self.respond(200,(BASE/f).read_bytes(),m)
@@ -50,6 +54,7 @@ class Handler(BaseHTTPRequestHandler):
    return self.respond(200,out)
   return self.respond(404,{'error':'Introuvable'})
  def do_POST(self):
+  if urlsplit(self.path).path=='/api/ai/run':return ai_engine.handle(self,ORIGIN)
   if self.headers.get('Origin')!=ORIGIN or self.headers.get('X-Bac-Request')!='1' or self.headers.get('Content-Type')!='application/json':
    return self.respond(403,{'error':'Requête refusée'})
   try:
