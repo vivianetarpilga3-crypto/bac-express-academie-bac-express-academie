@@ -1,0 +1,15 @@
+import {parseProfile,profileForPoint,universalPrompt} from "./ai-bridge-v1.mjs";
+import {lookup,confirmContext} from "../learning-engine/chapter-lock.mjs";
+const t=lookup("velocity"),c=confirmContext({topic:t.id,subject:t.subject,chapter:t.chapter,point:t.point,session:2027,confirmed:true,method:"selection"});
+const p={schema_version:1,source:"chatgpt",explanation_style:"visual",session_minutes:null,tone:null,difficulty_codes:["physics.kinematics.velocity","maths.derive.tangent"]};
+const raw=JSON.stringify(p),tests=[];function test(n,f){if(!f())throw Error(n);tests.push(n)}const reject=f=>{try{f();return false}catch{return true}};
+test("valid profile",()=>parseProfile(raw).source==="chatgpt");
+test("one point only",()=>profileForPoint(c,raw).hypotheses.join()==="physics.kinematics.velocity");
+test("no mastery",()=>!profileForPoint(c,raw).masteryEvidence);
+test("extra fields rejected",()=>reject(()=>parseProfile(JSON.stringify({...p,name:"private"}))));
+test("unknown code rejected",()=>reject(()=>parseProfile(JSON.stringify({...p,difficulty_codes:["unknown"]}))));
+test("duplicate rejected",()=>reject(()=>parseProfile(JSON.stringify({...p,difficulty_codes:["maths.derive.tangent","maths.derive.tangent"]}))));
+test("no difficulty allowed",()=>parseProfile(JSON.stringify({...p,difficulty_codes:[]})).difficulty_codes.length===0);
+test("prompt explicit codes",()=>universalPrompt().includes("maths.functions.sign")&&universalPrompt().includes("[]"));
+test("no context refused",()=>reject(()=>profileForPoint({...c,confirmed:false},raw)));
+console.log(tests.length+" bridge tests passed");
