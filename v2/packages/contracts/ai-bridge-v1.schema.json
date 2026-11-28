@@ -1,0 +1,77 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "explanation_style",
+    "session_minutes",
+    "tone",
+    "difficulty_codes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "source": {
+      "enum": [
+        "chatgpt",
+        "claude",
+        "gemini",
+        "other",
+        "unknown"
+      ]
+    },
+    "explanation_style": {
+      "enum": [
+        "step_by_step",
+        "concise",
+        "visual",
+        "examples",
+        null
+      ]
+    },
+    "session_minutes": {
+      "enum": [
+        5,
+        15,
+        30,
+        null
+      ]
+    },
+    "tone": {
+      "enum": [
+        "neutral",
+        "fun",
+        null
+      ]
+    },
+    "difficulty_codes": {
+      "type": "array",
+      "maxItems": 18,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "maths.derive.power",
+          "maths.derive.sum",
+          "maths.functions.image",
+          "maths.functions.variation",
+          "maths.suites.arith",
+          "maths.suites.geo",
+          "physics.kinematics.reference",
+          "physics.kinematics.position",
+          "physics.kinematics.velocity",
+          "physics.kinematics.acceleration",
+          "physics.kinematics.uniform",
+          "physics.kinematics.uniform_accel",
+          "philo.liberte.freedom",
+          "philo.reve-avenir.dream_freedom",
+          "philo.reve-avenir.dream_desire",
+          "philo.reve-avenir.dream_virtue",
+          "maths.derive.tangent",
+          "maths.functions.sign"
+        ]
+      }
+    }
+  }
+}
