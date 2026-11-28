@@ -1,0 +1,56 @@
+name: Mobile 0.10 P0 P1 - web preview
+on:
+  pull_request:
+    branches: [feature/mobile-0.10-learning-loop]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.ref == 'fix/mobile-0.10-rescue-course-preview' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: v2/apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npx expo install --check
+      - run: npx expo export --platform ios --output-dir dist-ios
+      - run: npx expo export --platform android --output-dir dist-android
+      - name: Configure isolated Pages base path for build
+        run: |
+          node -e "const fs=require('fs');const a=require('./app.json');a.expo.experiments={...a.expo.experiments,baseUrl:'/'+process.env.GITHUB_REPOSITORY.split('/')[1]};a.expo.web={...a.expo.web,output:'single'};fs.writeFileSync('app.json',JSON.stringify(a));"
+      - run: npx expo export --platform web --output-dir dist-web
+      - name: Check web entry exists
+        run: test -s dist-web/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bac-express-010-web-preview
+          path: v2/apps/mobile/dist-web
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: v2/apps/mobile/dist-web
+  deploy:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.ref == 'fix/mobile-0.10-rescue-course-preview' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish preview to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
