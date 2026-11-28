@@ -20,5 +20,12 @@ const variants=[
  [{...base,grade:20},"SCHEMA"],
  [{...base,explanation:"P\u200bour aller plus loin, lis ceci."},"ANTICIPATION"],
  [{...base,references:[{path:"/statement",quote:JSON.stringify(ex.statement)}],justification:justificationFor([{path:"/statement",quote:JSON.stringify(ex.statement)}])},"OBJECT_REFERENCE_REQUIRED"]];
+variants.push(
+ [{...base,explanation:"2"},"COMPLETE_SOLUTION"],
+ [{...base,explanation:"La réponse est 2."},"COMPLETE_SOLUTION"],
+ [{...base,explanation:"1. Lis les données.\n2. Calcule.\n3. Conclus."},"COMPLETE_SOLUTION"],
+ [{...base,explanation:"Le vecteur accélération est utile."},"UNKNOWN_TOPIC"],
+ [{...base,explanation:"Lis le vecteur."},"UNEXPORTED_GRAPH_ELEMENT"]
+);
 for(const [r,reason] of variants){assert.equal(validateCalibrationReply(ex,r).reason,reason);n++;}
 console.log(n+" calibration regression cases passed (synthetic only)");
