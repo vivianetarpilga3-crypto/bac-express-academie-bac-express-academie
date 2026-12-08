@@ -193,3 +193,58 @@ Ces priorités respectent la philosophie du produit : cours d'abord, point d'arr
 - **Champs non touchés :** les colonnes dependances et cout n'ont pas été remplies.
 - **Les liens url_a_consulter d'origine n'ont pas été modifiés.**
 - **Critères génériques :** pour les lignes « hors cible » ou « non prioritaire », le critère d'acceptation est une décision de revue produit écrite.
+
+## Phase II : complément du 2026-12-08 (branche `infinity/p2-research`)
+
+### Méthode
+- **Accès direct testé de nouveau avec curl.** Toutes les URL de référence et presque tous les miroirs (web.archive.org, play.google.com, fr.wikipedia.org) sont refusés par le proxy de la session, avec une erreur 403 « no rule or network setting allows this host ». Le détail et la procédure de déblocage sont dans `NETWORK.md`.
+- **Seuls les accès suivants fonctionnent :**
+  - raw.githubusercontent.com ;
+  - api.github.com ;
+  - le moteur WebSearch.
+- **Aucune page concurrente n'a été lue en entier pendant cette phase.** Les constats ci-dessous reposent sur les extraits indexés renvoyés par WebSearch, limité aux domaines officiels.
+
+### Constats nouveaux (extraits indexés)
+- **Alex / Espiga (id6805045670) : application non identifiée.**
+  - Deux recherches (identifiant, nom, « Espiga ») n'ont trouvé que d'autres applications de langues.
+  - La fiche App Store n'a pas pu être ouverte (proxy 403 ; WebFetch ENOTFOUND).
+  - Les lignes INF-132 à INF-144 restent « Non confirmé ».
+- **Astra AI**
+  - Démarrage gratuit sans carte bancaire, avec une limite quotidienne.
+  - Plus rend illimités le tuteur, les examens blancs et les podcasts. Le prix n'apparaît que dans l'application.
+  - Pages de préparation par examen : le premier thème est gratuit, les autres sont débloqués par une offre supérieure.
+  - Le mode Socratique procède par questions et indices ; le mode Solver donne les étapes.
+  - Aucun extrait ne confirme un tuteur vocal : INF-080 passe en « Non confirmé ».
+- **StudyFetch**
+  - La documentation du chat (Spark.E) décrit :
+    - la dictée et l'image jointe ;
+    - la navigation web et la recherche d'articles académiques avec liens ;
+    - le renvoi à l'emplacement exact dans les supports ;
+    - les personnalités et les scénarios ;
+    - l'aide « discuter de cette question » dans les tests.
+  - La page /tools liste notamment :
+    - un générateur de tests d'entraînement (INF-117 passe en « Source vérifiée ») ;
+    - un générateur de plan d'étude ;
+    - des mini-apps et des vidéos récapitulatives courtes.
+  - Selon les extraits, l'usage de base est gratuit.
+- **Knowunity**
+  - Gratuit : lecture des notes, chat IA, cartes et quiz, série, avec une limite quotidienne d'usage IA (« énergie »).
+  - Pro : bien plus d'usage, pas de publicité, note d'étude illustrée, correction de tests et meilleures notes.
+  - Max n'est plus vendu aux nouveaux abonnés.
+  - Le tableau blanc IA est expliqué à voix haute. Les articles d'aide se contredisent sur sa limite en gratuit : 1 ou 2 questions sur 5 jours.
+  - En gratuit, les explications de correction d'examen sont verrouillées.
+
+### Registre
+- **11 lignes concurrentes ajoutées** (INF-267 à 277), toutes Documentées avec un critère testable.
+- **43 exigences de Phase II ajoutées** (INF-278 à 320) :
+  - FSRS en production, cartes issues des erreurs, réponse libre, transferts de physique-chimie, unités, Live Copy, export des données, reprise exacte, AutoPilot ;
+  - 17 objets du laboratoire ;
+  - 9 supports du Studio, avec provenance ;
+  - 4 lignes de design ;
+  - 4 lignes Guardian.
+- **Nouvelles colonnes :** `verification_source`, `etat` (7 états), `preuve_etat` et `source_complementaire`. Les définitions et la synthèse sont dans `infinity/REGISTRE.md`, la validation dans `validate_registry.py`.
+
+### Limites
+- Extraits indexés seulement. Plusieurs se contredisent (limites du tableau blanc, nom du tuteur StudyFetch).
+- Aucun test réel des applications.
+- TikTok n'a pas été consulté.
