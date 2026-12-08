@@ -29,8 +29,11 @@ npm test          # toutes les suites Node (moteur, contrats, math, design syste
 npx expo export --platform web --output-dir dist-web
 bash ../../../infinity/verify.sh   # chaîne complète depuis n'importe où dans le dépôt
 ```
-Les tests sont des scripts Node autonomes (`*.test.mjs`, `node:assert`), ajoutés à la
-commande `test` de `v2/apps/mobile/package.json`. Tout nouveau module critique a sa suite.
+Les tests sont des scripts Node autonomes (`*.test.mjs`, `node:assert`) découverts
+automatiquement par `v2/apps/mobile/scripts/run-tests.mjs` sous `v2/packages`, `v2/services`
+et `v2/apps/mobile/src` : créer le fichier suffit. Tout nouveau module critique a sa suite.
+Les modules qui importent une dépendance npm (ex. `ts-fsrs`) vivent sous `v2/apps/mobile/src`
+pour que la résolution Node fonctionne.
 
 ## Philosophie pédagogique non négociable
 COURS D'ABORD · POINT D'ARRÊT · ZÉRO MÉLANGE · PREUVES DE MAÎTRISE.
