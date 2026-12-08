@@ -1,13 +1,42 @@
-name: Infinity Guardian (manual smoke check)
+name: Infinity Guardian (availability)
+# Sonde déterministe en lecture seule. Les déclenchements planifiés de GitHub ne
+# s'exécutent que depuis la branche par défaut et peuvent être retardés : ce n'est
+# pas une surveillance 24/7 garantie (voir guardian/README.md).
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+# cost-estimate-minutes-per-run: 1  (une sonde dure < 1 min ; voir guardian/README.md)
 permissions:
   contents: read
+  issues: write
+concurrency:
+  group: infinity-guardian
+  cancel-in-progress: false
 jobs:
-  availability:
+  probe:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Check existing public app
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          sparse-checkout: guardian
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - id: probe
+        run: node guardian/probe.mjs guardian/targets.json --out guardian-report.json
+        continue-on-error: true
+      - name: Open or update incident issue
+        if: steps.probe.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          curl --fail --silent --show-error --location --max-time 45 --retry 1 --output /dev/null --write-out 'HTTP %{http_code}; total %{time_total}s\n' https://bac-express-mobile-011-correctif.onrender.com/
+          body=$(node --input-type=module -e "import {markdown} from './guardian/probe.mjs';import fs from 'node:fs';console.log(markdown(JSON.parse(fs.readFileSync('guardian-report.json','utf8'))))")
+          existing=$(gh issue list --label guardian-incident --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then gh issue comment "$existing" --body "$body";
+          else gh label create guardian-incident --color B3261E --force >/dev/null; gh issue create --title "Guardian : incident de disponibilité" --label guardian-incident --body "$body
+          
+          Procédure : guardian/RUNBOOK.md"; fi
+          exit 1

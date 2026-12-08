@@ -8,16 +8,20 @@ const dir = rawDir && path.resolve(rawDir);
 if (!rawDir) { console.error('usage: e2e-journey.cjs <dist-web-dir> [screenshot-dir]'); process.exit(2); }
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf' };
 const server = http.createServer((q, r) => {
-  let p = path.join(dir, decodeURIComponent(q.url.split('?')[0]));
-  if (!p.startsWith(dir) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) p = path.join(dir, 'index.html');
+  let rel;
+  try { rel = decodeURIComponent(q.url.split('?')[0]); } catch { r.writeHead(400); r.end(); return; }
+  let p = path.resolve(dir, '.' + rel);
+  // Stay strictly inside the export directory (a sibling such as dir + '-secret' is refused).
+  const inside = p === dir || p.startsWith(dir + path.sep);
+  if (!inside || !fs.existsSync(p) || fs.statSync(p).isDirectory()) p = path.join(dir, 'index.html');
   r.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
 });
 const step = (m) => console.log('✓ ' + m);
-server.listen(0, async () => {
+server.listen(0, '127.0.0.1', async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
   const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && errors.push(m.text()));
-  const url = 'http://localhost:' + server.address().port + '/';
+  const url = 'http://127.0.0.1:' + server.address().port + '/';
   const click = async name => { await page.getByRole('button', { name, exact: true }).first().click(); await page.waitForTimeout(250); };
   const shot = async n => shots && page.screenshot({ path: path.join(shots, n + '.png') });
   const see = async (text, msg) => { await page.getByText(text, { exact: false }).first().waitFor({ timeout: 5000 }); step(msg || text); };

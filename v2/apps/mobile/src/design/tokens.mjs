@@ -29,6 +29,7 @@ export const THEMES = {
     success: BRAND.electric,
     successSurface: '#1B2712',
     focus: BRAND.electric,
+    indicator: BRAND.electric, // non-text progress/selection marks
     overlay: 'rgba(8,11,20,0.72)',
   },
   light: {
@@ -48,6 +49,7 @@ export const THEMES = {
     success: '#3B6500',
     successSurface: '#EEF8D8',
     focus: '#5A3BD6',
+    indicator: '#5A3BD6', // electric green is too pale on white for a 3:1 mark
     overlay: 'rgba(8,11,20,0.45)',
   },
 };
@@ -77,7 +79,7 @@ export const TEXT_PAIRS = [
   ['success', 'successSurface'],
 ];
 /** Non-text UI pairs (borders, focus) checked against the 3:1 threshold. */
-export const UI_PAIRS = [['focus', 'card'], ['focus', 'bg']];
+export const UI_PAIRS = [['focus', 'card'], ['focus', 'bg'], ['indicator', 'card'], ['indicator', 'sub'], ['indicator', 'bg'], ['violet', 'line']];
 
 // ---------- WCAG 2.x contrast ----------
 const channel = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };

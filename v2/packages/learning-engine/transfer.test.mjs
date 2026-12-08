@@ -48,3 +48,11 @@ ok(transferBlocker(capped, 'power', now + 2 * 86400000) === null, 'cap resets af
 // Persistence round trip.
 ok(errorProfile(reload(s)).attempts === 2, 'survives serialisation');
 console.log(`${n} transfer assertions passed`);
+{ // data minimisation: history is capped
+  const { MAX_TRANSFER_HISTORY } = await import('./transfer.mjs');
+  let big = { ...s, transfers: Array.from({ length: MAX_TRANSFER_HISTORY }, (_, i) => ({ ...s.transfers[0], operationId: 'old' + i, at: now - 10 * 86400000 })) };
+  const it2 = nextTransfer(big, 'power', 999, now + 3 * 86400000);
+  big = recordTransfer(big, { item: it2, selected: it2.correct, operationId: 'newest', now: now + 3 * 86400000 });
+  assert.equal(big.transfers.length, MAX_TRANSFER_HISTORY); assert.equal(big.transfers.at(-1).operationId, 'newest');
+  console.log('transfer history capped at ' + MAX_TRANSFER_HISTORY);
+}

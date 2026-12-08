@@ -1,0 +1,7 @@
+{
+  "note": "Lecture seule (GET). Aucune cible ne déclenche de déploiement ni de coût. Les instances Render gratuites peuvent mettre jusqu'à ~60 s à se réveiller : 'warnMs' signale la lenteur, 'maxMs' l'échec.",
+  "targets": [
+    { "name": "preview-0.11-multipages", "url": "https://bac-express-mobile-011-multipages.onrender.com/", "expectStatus": 200, "expectText": "<div id=\"root\"", "warnMs": 3000, "maxMs": 60000 },
+    { "name": "preview-0.11-correctif", "url": "https://bac-express-mobile-011-correctif.onrender.com/", "expectStatus": 200, "expectText": "<div id=\"root\"", "warnMs": 3000, "maxMs": 60000 }
+  ]
+}

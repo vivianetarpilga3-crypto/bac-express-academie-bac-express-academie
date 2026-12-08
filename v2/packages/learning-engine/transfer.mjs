@@ -8,6 +8,8 @@ import { scopedTopics } from './chapter-lock.mjs';
 import { find } from './guided-rescue.mjs';
 
 export const MAX_TRANSFERS_PER_DAY = 6;
+/** Data minimisation: only the most recent rows are kept on the device. */
+export const MAX_TRANSFER_HISTORY = 120;
 const DAY = 86400000;
 
 /** Why a transfer is (not) available for `topic`; null when allowed. */
@@ -42,7 +44,7 @@ export function recordTransfer(state, { item, selected, assisted = false, operat
     correct: m === null, assisted: !!assisted, misconception: m ? m.id : null, at: now,
     evidence: 'immediate_transfer', // explicit: not a delayed proof
   };
-  return { ...state, version: state.version + 1, transfers: [...(state.transfers || []), row] };
+  return { ...state, version: state.version + 1, transfers: [...(state.transfers || []), row].slice(-MAX_TRANSFER_HISTORY) };
 }
 
 /** Aggregated error profile for the confirmed scope (Learning Profile / Gap Radar input). */

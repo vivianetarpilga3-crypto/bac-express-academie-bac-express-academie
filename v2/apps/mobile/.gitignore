@@ -2,3 +2,7 @@ node_modules/
 .expo/
 dist/
 .env*
+dist-infinity/
+dist-infinity-check/
+dist/
+e2e-shots/

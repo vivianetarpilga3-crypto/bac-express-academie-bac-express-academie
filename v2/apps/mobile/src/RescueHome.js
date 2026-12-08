@@ -2,7 +2,7 @@
 // Course first: nothing here is reachable beyond the confirmed stop point.
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Eyebrow, Title, Headline, Body, Muted, Card, Button, Notice, haptic } from './design/components';
+import { Eyebrow, Title, Headline, Body, Muted, Card, Button, Notice, haptic, announce } from './design/components';
 import { find } from '../../../packages/learning-engine/guided-rescue.mjs';
 import { lookup } from '../../../packages/learning-engine/chapter-lock.mjs';
 import { transferBlocker, nextTransfer, errorProfile } from '../../../packages/learning-engine/transfer.mjs';
@@ -42,7 +42,11 @@ export default function RescueHome({ data, recommendation, onAutoPilot, onRecord
   async function answer(i) {
     if (selected !== null || busy) return;
     const ok = await onRecordTransfer({ item, selected: i, assisted });
-    if (ok) { setSelected(i); haptic(i === item.correct ? 'success' : 'error'); }
+    if (ok) {
+      setSelected(i); haptic(i === item.correct ? 'success' : 'error');
+      const d = diagnose(item, i);
+      announce(d === null ? 'Réponse juste. ' + item.explanation : 'Réponse erronée : ' + d.label + '. ' + d.repair);
+    }
   }
 
   return <>

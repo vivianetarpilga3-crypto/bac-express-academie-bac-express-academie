@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Bac Express — Mobile 0.11",
+    "name": "BAC EXPRESS",
     "slug": "bac-express-mobile-lab",
-    "version": "0.11.0",
+    "version": "0.12.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -21,6 +21,12 @@
         }
       ],
       "expo-sqlite"
-    ]
+    ],
+    "backgroundColor": "#080B14",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./public/icons/icon-192.png"
+    }
   }
 }

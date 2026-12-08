@@ -20,6 +20,9 @@ export function ThemeProvider({ mode, children }) {
   return <ThemeContext.Provider value={{ t: palette(mode), reduceMotion, mode }}>{children}</ThemeContext.Provider>;
 }
 
+/** Spoken announcement for screen readers (iOS has no live regions). */
+export function announce(message) { if (message) AccessibilityInfo.announceForAccessibility?.(message); }
+
 /** Light haptic feedback; silently ignored where unsupported (web, simulators). */
 export function haptic(kind = 'light') {
   if (Platform.OS === 'web') return;
@@ -35,8 +38,9 @@ const make = (style, colorKey) => function T({ children, style: extra, color, ..
   const { t } = useTheme();
   return <Text {...rest} style={[style, { color: color || t[colorKey] }, extra]}>{children}</Text>;
 };
-export const Display = make(TYPE.display, 'ink');
-export const Title = make(TYPE.title, 'ink');
+const DisplayBase = make(TYPE.display, 'ink'), TitleBase = make(TYPE.title, 'ink');
+export const Display = props => <DisplayBase accessibilityRole="header" {...props} />;
+export const Title = props => <TitleBase accessibilityRole="header" {...props} />;
 export const Headline = make(TYPE.headline, 'ink');
 export const Body = make(TYPE.body, 'ink');
 export const Muted = make(TYPE.small, 'muted');
@@ -76,7 +80,8 @@ export function Button({ title, onPress, variant = 'secondary', state = 'normal'
   const { t, reduceMotion } = useTheme();
   const effective = disabled ? 'disabled' : state;
   return <Pressable
-    accessibilityRole="button" accessibilityLabel={accessibilityLabel || title} accessibilityHint={accessibilityHint}
+    accessibilityRole="button" accessibilityHint={accessibilityHint}
+    accessibilityLabel={(accessibilityLabel || title) + (effective === 'success' ? ', réponse juste' : effective === 'error' ? ', réponse erronée' : '')}
     accessibilityState={{ disabled: effective === 'disabled', busy: effective === 'loading', selected: effective === 'active' }}
     disabled={!buttonAppearance(t, variant, effective).interactive}
     onPress={e => { haptic(hapticKind); onPress?.(e); }}
@@ -103,7 +108,7 @@ export function Stepper({ steps, current, label }) {
   const { t } = useTheme();
   return <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: steps.length, now: current + 1 }} style={{ gap: 6 }}>
     <View style={{ flexDirection: 'row', gap: 4 }}>
-      {steps.map((s, i) => <View key={s} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < current ? t.accent : i === current ? t.violetFill : t.line }} />)}
+      {steps.map((s, i) => <View key={s} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < current ? t.indicator : i === current ? t.violet : t.line }} />)}
     </View>
     <Text style={[TYPE.mono, { color: t.muted }]}>{(current + 1) + ' / ' + steps.length + ' · ' + steps[current]}</Text>
   </View>;
@@ -114,7 +119,7 @@ export function Meter({ value, max, label }) {
   const { t } = useTheme();
   const ratio = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
   return <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max, now: value }} style={{ gap: 6 }}>
-    <View style={{ height: 8, borderRadius: 8, backgroundColor: t.sub, overflow: 'hidden' }}><View style={{ width: (ratio * 100) + '%', height: 8, backgroundColor: t.accent }} /></View>
+    <View style={{ height: 8, borderRadius: 8, backgroundColor: t.sub, overflow: 'hidden' }}><View style={{ width: (ratio * 100) + '%', height: 8, backgroundColor: t.indicator }} /></View>
     <Text style={[TYPE.mono, { color: t.muted }]}>{label + ' · ' + value + ' / ' + max}</Text>
   </View>;
 }
@@ -125,7 +130,7 @@ export function TabBar({ tabs, current, onChange }) {
     {tabs.map(([id, title, icon]) => { const on = current === id; return (
       <Pressable key={id} accessibilityRole="tab" accessibilityLabel={title} accessibilityState={{ selected: on }} onPress={() => { haptic('select'); onChange(id); }}
         style={{ alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: TOUCH.comfortable, flex: 1 }}>
-        <View style={{ width: 36, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.accent : 'transparent' }}>
+        <View style={{ minWidth: 36, paddingHorizontal: 8, minHeight: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.accent : 'transparent' }}>
           <Text style={{ color: on ? t.onAccent : t.muted, fontSize: 15, fontWeight: '900' }}>{icon}</Text>
         </View>
         <Text style={{ color: on ? t.ink : t.muted, fontSize: 11, fontWeight: on ? '800' : '500' }}>{title}</Text>
