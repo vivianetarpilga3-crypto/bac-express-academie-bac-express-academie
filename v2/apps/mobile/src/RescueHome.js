@@ -45,7 +45,7 @@ export default function RescueHome({ data, recommendation, onAutoPilot, onRecord
     if (ok) {
       setSelected(i); haptic(i === item.correct ? 'success' : 'error');
       const d = diagnose(item, i);
-      announce(d === null ? 'Réponse juste. ' + item.explanation : 'Réponse erronée : ' + d.label + '. ' + d.repair);
+      announce(d === null ? (assisted ? 'Réponse juste, avec la règle. ' : 'Réponse juste. ') + item.explanation : 'Réponse erronée : ' + d.label + '. ' + d.repair);
     }
   }
 
@@ -63,7 +63,7 @@ export default function RescueHome({ data, recommendation, onAutoPilot, onRecord
 
     {GENERATABLE.includes(topic) && <Card variant="bento">
       <Eyebrow>2 · Exercice de transfert</Eyebrow>
-      <Muted>Un problème nouveau, vérifié par le moteur mathématique. Il entraîne et révèle tes erreurs ; il ne remplace pas la vérification différée.</Muted>
+      <Muted>Une variante inédite du même type de problème, vérifiée par le moteur mathématique. Elle entraîne et révèle tes erreurs ; elle ne remplace pas la vérification différée.</Muted>
       {blocker && !item ? <Muted>{blocker}</Muted> : !item ? <Button title="Générer un exercice différent" variant="primary" onPress={newItem} disabled={busy || disabled} /> : <View style={{ gap: 10 }}>
         <Headline accessibilityRole="header">{item.prompt}</Headline>
         {item.choices.map((ch, i) => <Button key={item.id + i} title={ch}
@@ -73,9 +73,9 @@ export default function RescueHome({ data, recommendation, onAutoPilot, onRecord
         {selected === null && <Button title={assisted ? 'Règle affichée (réponse aidée)' : 'J’ai besoin de la règle'} onPress={() => setAssisted(true)} disabled={assisted || busy} />}
         {selected === null && assisted && <Body>{find(topic).rule}</Body>}
         {selected !== null && (diagnosis === null
-          ? <Notice tone="success">{'Juste. ' + item.explanation + ' Ce succès immédiat ne vaut pas preuve de maîtrise.'}</Notice>
+          ? <Notice tone="success">{(assisted ? 'Juste, avec la règle affichée. ' : 'Juste. ') + item.explanation + ' Ce succès immédiat ne vaut pas preuve de maîtrise.'}</Notice>
           : <Notice tone="error">{diagnosis.label + ' — ' + diagnosis.repair + ' Correction : ' + item.explanation}</Notice>)}
-        {selected !== null && <Button title="Nouvel exercice" onPress={newItem} disabled={busy || !!transferBlocker(data, topic, Date.now())} />}
+        {selected !== null && (transferBlocker(data, topic, Date.now()) ? <Muted>{transferBlocker(data, topic, Date.now())}</Muted> : <Button title="Nouvel exercice" onPress={newItem} disabled={busy} />)}
       </View>}
     </Card>}
 

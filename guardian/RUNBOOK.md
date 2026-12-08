@@ -22,3 +22,10 @@
   `metro` ; `postcss` via `expo`). Ce sont des outils de build épinglés par Expo SDK 54,
   absents du bundle exécuté chez l'élève. Correction = montée majeure d'Expo : à planifier,
   pas à forcer. Le contrôle hebdomadaire échoue sur toute vulnérabilité critique.
+
+## Leçon du 2026-12-08
+`npm audit fix` (sans `--force`) a imbriqué une seconde copie de `react-native` et de
+`metro` : tests Node verts, export web vert, mais bundle Android cassé — détecté par
+`Infinity CI` sur GitHub, pas en local. Règles : ne jamais lancer `npm audit fix` sans
+refaire les trois exports ; la CI vérifie désormais qu'il n'existe qu'une copie de
+`react-native`.

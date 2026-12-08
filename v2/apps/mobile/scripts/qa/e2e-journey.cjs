@@ -44,7 +44,7 @@ server.listen(0, '127.0.0.1', async () => {
     await page.getByText(/Juste\.|Correction :/).first().waitFor({ timeout: 5000 }); step('answer diagnosed (correct or misconception + repair)'); await shot('04-diagnosis');
     await page.reload(); await page.waitForTimeout(800);
     await page.getByRole('tab', { name: 'Progression' }).click(); await see('Transferts', 'progression after reload');
-    await see('sur 1 · entraînement, pas preuve', 'transfer persisted locally and labelled as practice'); await shot('05-progression');
+    await see('en autonomie sur 1', 'transfer persisted'); await see('entraînement, pas preuve', 'transfer persisted locally and labelled as practice'); await shot('05-progression');
     if (errors.length) throw new Error('console errors: ' + errors.join(' | '));
     console.log('E2E journey passed');
   } catch (e) { console.error('E2E FAILED:', e.message); await shot('failure'); process.exitCode = 1; }

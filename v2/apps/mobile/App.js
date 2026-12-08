@@ -78,11 +78,12 @@ const styles=StyleSheet.create({text:{fontSize:15,lineHeight:22},header:{padding
 
 // Bento summary for Progression: only counts that exist in local data, never a grade.
 function ProgressBento({data}){
- const delayed=data.attempts.filter(a=>a.phase==='delayed'),autonomous=delayed.filter(a=>a.correct&&a.autonomous).length;
+ const scope=data.lockedContext?scopedTopics(data.lockedContext):[];
+ const delayed=data.attempts.filter(a=>a.phase==='delayed'&&scope.includes(a.topic)),autonomous=delayed.filter(a=>a.correct&&a.autonomous).length;
  const profile=errorProfile(data),transfers=profile.attempts,top=profile.misconceptions[0];
  return <Bento>
   <BentoCell><Eyebrow>Preuves différées</Eyebrow><Display>{String(autonomous)}</Display><DMuted>{'réussites autonomes sur '+delayed.length+' vérification(s) différée(s)'}</DMuted></BentoCell>
-  <BentoCell><Eyebrow>Transferts</Eyebrow><Display>{String(profile.correct)}</Display><DMuted>{'justes sur '+transfers+' · entraînement, pas preuve'}</DMuted></BentoCell>
-  <BentoCell span={2} variant={top?'brutal':'bento'}><Eyebrow>Radar d’erreurs</Eyebrow>{top?<><Body style={{fontWeight:'800'}}>{top.label+' ×'+top.count}</Body><DMuted>{top.repair}</DMuted></>:<DMuted>Aucune erreur type repérée pour l’instant sur ton chapitre confirmé.</DMuted>}{transfers>0&&<Meter value={profile.correct} max={transfers} label='Transferts réussis'/>}</BentoCell>
+  <BentoCell><Eyebrow>Transferts</Eyebrow><Display>{String(profile.correct)}</Display><DMuted>{'justes en autonomie sur '+transfers+(profile.assisted?' ('+profile.assisted+' aidée·s)':'')+' · entraînement, pas preuve'}</DMuted></BentoCell>
+  <BentoCell span={2} variant={top?'brutal':'bento'}><Eyebrow>Radar d’erreurs</Eyebrow>{top?<><Body style={{fontWeight:'800'}}>{top.label+' ×'+top.count}</Body><DMuted>{top.repair}</DMuted></>:<DMuted>Aucune erreur type repérée pour l’instant sur ton chapitre confirmé.</DMuted>}{transfers>0&&<Meter value={profile.correct} max={transfers} label='Transferts réussis en autonomie'/>}</BentoCell>
  </Bento>;
 }

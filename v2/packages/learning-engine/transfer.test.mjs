@@ -44,15 +44,28 @@ ok(profile.misconceptions[0].repair.length > 10, 'profile carries remediation');
 let capped = s;
 for (let i = 0; i < MAX_TRANSFERS_PER_DAY; i++) { const it = nextTransfer(capped, 'power', 100 + i, now); capped = recordTransfer(capped, { item: it, selected: it.correct, operationId: 'c' + i, now }) ; if (capped.transfers.filter(t=>t.topic==='power').length >= MAX_TRANSFERS_PER_DAY) break; }
 ok(/délai/.test(transferBlocker(capped, 'power', now + 2)), 'daily cap enforced');
-ok(transferBlocker(capped, 'power', now + 2 * 86400000) === null, 'cap resets after a day');
+const consolidated = x => ({ ...x, repairs: { ...x.repairs, power: { ...x.repairs.power, state: 'consolidated' } } });
+ok(transferBlocker(consolidated(capped), 'power', now + 2 * 86400000) === null, 'cap resets after a day (outside the pre-review window)');
 // Persistence round trip.
 ok(errorProfile(reload(s)).attempts === 2, 'survives serialisation');
 console.log(`${n} transfer assertions passed`);
 { // data minimisation: history is capped
   const { MAX_TRANSFER_HISTORY } = await import('./transfer.mjs');
-  let big = { ...s, transfers: Array.from({ length: MAX_TRANSFER_HISTORY }, (_, i) => ({ ...s.transfers[0], operationId: 'old' + i, at: now - 10 * 86400000 })) };
+  let big = { ...consolidated(s), transfers: Array.from({ length: MAX_TRANSFER_HISTORY }, (_, i) => ({ ...s.transfers[0], operationId: 'old' + i, at: now - 10 * 86400000 })) };
   const it2 = nextTransfer(big, 'power', 999, now + 3 * 86400000);
   big = recordTransfer(big, { item: it2, selected: it2.correct, operationId: 'newest', now: now + 3 * 86400000 });
   assert.equal(big.transfers.length, MAX_TRANSFER_HISTORY); assert.equal(big.transfers.at(-1).operationId, 'newest');
   console.log('transfer history capped at ' + MAX_TRANSFER_HISTORY);
+}
+{ // review findings 2026-12-08
+  const { QUIET_BEFORE_REVIEW } = await import('./transfer.mjs');
+  const due = s.repairs.power.dueAt;
+  assert.match(transferBlocker(s, 'power', due - QUIET_BEFORE_REVIEW + 1), /approche/);
+  assert.match(transferBlocker(s, 'power', due + 1), /prête/);
+  const forged = { ...nextTransfer(s, 'power', 5, now) }; forged.correct = (forged.correct + 1) % 3;
+  assert.throws(() => recordTransfer(s, { item: forged, selected: forged.correct, operationId: 'forged', now }), /refusé/);
+  const it3 = nextTransfer(s, 'power', 77, now);
+  const s3 = recordTransfer(s, { item: it3, selected: it3.correct, assisted: true, operationId: 'aid', now });
+  assert.equal(errorProfile(s3).correct, errorProfile(s).correct); assert.equal(errorProfile(s3).assisted, 1);
+  console.log('quiet window before review, forged item refusal, assisted answers not counted: ok');
 }

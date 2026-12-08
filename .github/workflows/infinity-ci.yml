@@ -27,6 +27,8 @@ jobs:
           cache: npm
           cache-dependency-path: v2/apps/mobile/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - name: Single copy of react-native (a nested copy breaks native bundles)
+        run: test ! -e node_modules/react-native/node_modules/react-native && npm ls react-native
       - name: Unit, engine, math and design-system suites
         run: npm test
       - name: Guardian self-test and cost guard

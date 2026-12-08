@@ -75,7 +75,9 @@ export const Poly = {
  * (3x², 2(x+1)), parentheses, integer powers, rational constants. Throws on anything
  * outside that grammar instead of guessing.
  */
+export const MAX_EXPONENT = 12, MAX_INPUT = 200;
 export function parsePoly(text, v = 'x') {
+  if (typeof text === 'string' && text.length > MAX_INPUT) throw new SyntaxError('Expression trop longue');
   const s = normalize(text);
   let i = 0;
   const peek = () => s[i];
@@ -83,7 +85,7 @@ export function parsePoly(text, v = 'x') {
   function number() { const m = /^\d+(?:\.\d+)?/.exec(s.slice(i)); if (!m) fail(); i += m[0].length; return parseNumber(m[0]); }
   function power(base) {
     if (peek() !== '^') return base;
-    i++; const m = /^\d+/.exec(s.slice(i)); if (!m) fail(); i += m[0].length;
+    i++; const m = /^\d+/.exec(s.slice(i)); if (!m || Number(m[0]) > MAX_EXPONENT) fail(); i += m[0].length;
     let r = new Map([[0, rat(1)]]); for (let k = 0; k < Number(m[0]); k++) r = Poly.mul(r, base); return r;
   }
   function atom() {
@@ -99,7 +101,10 @@ export function parsePoly(text, v = 'x') {
       const c = peek();
       if (c === '*') { i++; r = Poly.mul(r, atom()); }
       else if (c === '/') { i++; const d = atom(); if (Poly.degree(d) !== 0) fail(); r = Poly.scale(r, R.div(rat(1), d.get(0))); }
-      else if (c === '(' || c === v || /\d/.test(c || '')) r = Poly.mul(r, atom());
+      // Implicit product: '3x', '2(x+1)', 'x(x+1)'. A digit right after x or ')' ('x2', '(x+1)3')
+      // is ambiguous (exponent or factor?) and is refused rather than guessed.
+      else if (c === '(' || c === v) r = Poly.mul(r, atom());
+      else if (/\d/.test(c || '')) fail();
       else return r;
     }
   }

@@ -40,7 +40,7 @@ const poly = (...terms) => new Map(terms.filter(([, c]) => c !== 0).map(([k, c])
 
 const BUILDERS = {
   power(r) {
-    const a = pick(r, 2, 7), n = pick(r, 2, 5), f = poly([n, a]);
+    const a = pick(r, 2, 9), n = pick(r, 2, 6), f = poly([n, a]);
     return { prompt: `Dérive ${P(f)}.`, answer: P(Poly.derive(f)), explanation: `${a} × ${n}${P(poly([n - 1, 1]))} = ${P(Poly.derive(f))}.`,
       wrong: [[P(poly([n, a * n])), 'exponent-kept'], [P(poly([n - 1, a])), 'coefficient-dropped']] };
   },
@@ -53,7 +53,7 @@ const BUILDERS = {
     const a = nonZero(r, -4, 4), k = pick(r, 1, 3), c = pick(r, -3, 3), f = poly([2, k], [0, c]), t = tangent(f, rat(a));
     const fa = k * a * a + c, s = 2 * k * a;
     return { prompt: `f(x)=${P(f)}. Tangente en ${pretty(String(a))} ?`, answer: 'y=' + P(t),
-      explanation: `f(${a}) = ${fa} et f′(${a}) = ${s}, donc y = ${fa} + ${s}(x − (${a})) = ${P(t)}.`.replace(/-/g, '−'),
+      explanation: `f(${a}) = ${fa} et f′(${a}) = ${s}, donc y = ${fa} ${s < 0 ? '−' : '+'} ${Math.abs(s)}(x ${a < 0 ? '+' : '−'} ${Math.abs(a)}) = ${P(t)}.`.replace(/-/g, '−'),
       wrong: [['y=' + P(poly([1, s], [0, fa + s * a])), 'tangent-sign'], ['y=' + P(poly([1, fa], [0, fa - fa * a])), 'tangent-slope-value']] };
   },
   image(r) {
@@ -67,13 +67,13 @@ const BUILDERS = {
       wrong: [[N(rat(u0 + (n - 1) * d)), 'index-shift'], [N(rat(n * d)), 'initial-term-dropped']] };
   },
   geo(r) {
-    const u0 = pick(r, 2, 6), q = pick(r, 2, 3), n = pick(r, 2, 4), v = u0 * q ** n;
-    return { prompt: `u₀=${u0}, q=${q}. u${sub(n)} ?`, answer: N(rat(v)), explanation: `u${sub(n)} = ${u0}×${q}${pretty('^' + n)} = ${v}.`,
+    const u0 = pick(r, 2, 6), q = [2, 3, -2][pick(r, 0, 2)], n = pick(r, 2, 4), v = u0 * q ** n;
+    return { prompt: `u₀=${u0}, q=${pretty(String(q))}. u${sub(n)} ?`, answer: N(rat(v)), explanation: `u${sub(n)} = ${u0}×${q < 0 ? '(' + q + ')' : q}${pretty('^' + n)} = ${v}.`.replace(/-/g, '−'),
       wrong: [[N(rat(u0 * q ** (n - 1))), 'index-shift'], [N(rat(u0 + n * q)), 'wrong-progression']] };
   },
   sign(r) {
     const a = nonZero(r, -4, 4), z = nonZero(r, -6, 6), b = -a * z, f = poly([1, a], [0, b]);
-    return { prompt: `f(x)=${P(f)}. Zéro ?`, answer: N(rat(z)), explanation: `${P(f)}=0 donne x = ${N(rat(z))}.`,
+    return { prompt: `f(x)=${P(f)}. Zéro ?`, answer: N(rat(z)), explanation: `${P(f)} = 0 donne x = −(${N(rat(b))}) / ${N(rat(a))} = ${N(rat(z))}.`,
       wrong: [[N(rat(-z)), 'zero-sign'], [N(rat(-b)), 'zero-no-division']] };
   },
 };
@@ -102,7 +102,7 @@ export function generate(topic, seed, { exclude = [] } = {}) {
     if (!audit.recognised || !audit.ok) throw new Error(`Item généré refusé par l’auditeur (${item.id})`);
     return item;
   }
-  throw new Error('Impossible de générer un item distinct pour ' + topic);
+  throw new Error('Tu as fait tous les exercices disponibles pour ce point. Passe à ta vérification différée.');
 }
 
 /** Diagnose a selected choice: null when correct, else the misconception record. */

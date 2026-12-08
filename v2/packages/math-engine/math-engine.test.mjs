@@ -50,3 +50,8 @@ const maths = TOPICS.flatMap(t => t.items);
 eq(auditAll(maths).recognised, maths.length, 'all guided maths items are recomputed');
 ok(report.coverage >= 0.9, 'catalogue coverage ≥ 90 % (got ' + (report.coverage * 100).toFixed(1) + ' %)');
 console.log(`${n} math-engine assertions passed · catalogue audit ${report.recognised}/${report.total} items recomputed, 0 erreur`);
+// review findings: ambiguous digit after x or ')' is refused; bounded exponent
+assert.equal(equivalent('x2', '2x'), false); assert.equal(equivalent('3x2', '6x'), false);
+assert.throws(() => parsePoly('2(x+1)3'), SyntaxError); assert.throws(() => parsePoly('(x+1)^600'), SyntaxError);
+assert.equal(Poly.str(parsePoly('x(x+1)')), 'x^2+x');
+console.log('ambiguous implicit products refused, exponent bounded');
