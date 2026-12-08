@@ -2,7 +2,7 @@
 // Course first: nothing here is reachable beyond the confirmed stop point.
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Eyebrow, Title, Headline, Body, Muted, Card, Button, Notice, haptic, announce } from './design/components';
+import { Eyebrow, Title, Headline, Body, Muted, Mono, Card, Button, Notice, EmptyState, haptic, announce } from './design/components';
 import { find } from '../../../packages/learning-engine/guided-rescue.mjs';
 import { lookup } from '../../../packages/learning-engine/chapter-lock.mjs';
 import { transferBlocker, nextTransfer, errorProfile } from '../../../packages/learning-engine/transfer.mjs';
@@ -20,8 +20,8 @@ export default function RescueHome({ data, recommendation, onAutoPilot, onRecord
     return <>
       <Eyebrow>Rescue</Eyebrow>
       <Title>D’abord ton cours.</Title>
-      <Card><Body>Rescue répare un point précis que tu as déjà étudié. Confirme d’abord ton dernier point étudié dans Aujourd’hui.</Body>
-        <Button title="Confirmer mon point d’arrêt" variant="primary" onPress={onGoToday} /></Card>
+      <Card><EmptyState compact body="Rescue répare un point précis que tu as déjà étudié. Confirme d’abord ton dernier point étudié dans Aujourd’hui.">
+        <Button title="Confirmer mon point d’arrêt" variant="primary" onPress={onGoToday} style={{ alignSelf: 'stretch' }} /></EmptyState></Card>
     </>;
   }
 
@@ -54,15 +54,15 @@ export default function RescueHome({ data, recommendation, onAutoPilot, onRecord
     <Title>Réparer, puis transférer.</Title>
     {!!notice && <Notice tone="error">{notice}</Notice>}
 
-    <Card variant="bento">
-      <Eyebrow>1 · Séance guidée</Eyebrow>
+    <Card variant="hero">
+      <Eyebrow>01 · Séance guidée</Eyebrow>
       <Body>{repair ? (repair.state === 'review' ? 'Séance terminée. Une vérification différée est programmée : c’est elle qui comptera comme preuve.' : repair.state === 'consolidated' ? 'Deux vérifications différées réussies sur ce point.' : 'Séance enregistrée.') : 'Diagnostic, règle, exercice guidé, puis une variante.'}</Body>
       {canGuide && <Button variant="primary" title={['review', 'extended_review'].includes(recommendation.kind) ? 'Reprendre ma vérification' : 'Commencer la séance guidée'} onPress={() => onAutoPilot(recommendation)} disabled={busy || disabled} />}
       {!canGuide && recommendation?.kind === 'wait' && <Muted>{'Prochaine vérification le ' + new Date(recommendation.dueAt).toLocaleDateString('fr-FR') + '.'}</Muted>}
     </Card>
 
     {GENERATABLE.includes(topic) && <Card variant="bento">
-      <Eyebrow>2 · Exercice de transfert</Eyebrow>
+      <Eyebrow>02 · Exercice de transfert</Eyebrow>
       <Muted>Une variante inédite du même type de problème, vérifiée par le moteur mathématique. Elle entraîne et révèle tes erreurs ; elle ne remplace pas la vérification différée.</Muted>
       {blocker && !item ? <Muted>{blocker}</Muted> : !item ? <Button title="Générer un exercice différent" variant="primary" onPress={newItem} disabled={busy || disabled} /> : <View style={{ gap: 10 }}>
         <Headline accessibilityRole="header">{item.prompt}</Headline>
@@ -81,7 +81,7 @@ export default function RescueHome({ data, recommendation, onAutoPilot, onRecord
 
     {profile.misconceptions.length > 0 && <Card variant="brutal">
       <Eyebrow>Erreurs repérées sur ce chapitre</Eyebrow>
-      {profile.misconceptions.map(m => <View key={m.id} style={{ gap: 2 }}><Body style={{ fontWeight: '800' }}>{m.label + ' ×' + m.count}</Body><Muted>{m.repair}</Muted></View>)}
+      {profile.misconceptions.map(m => <View key={m.id} style={{ gap: 2 }}><Body style={{ fontWeight: '700' }}>{m.label}<Mono>{'  ×' + m.count}</Mono></Body><Muted>{m.repair}</Muted></View>)}
     </Card>}
   </>;
 }

@@ -18,11 +18,15 @@
       html, body { height: 100%; background: #080B14; }
       body { overflow: hidden; margin: 0; }
       #root { display: flex; height: 100%; flex: 1; }
+      /* Boot mark shown until React mounts (replaced by the app). */
+      .boot { margin: auto; animation: boot 1.4s ease-in-out infinite; }
+      @keyframes boot { 50% { opacity: .55; } }
+      @media (prefers-reduced-motion: reduce) { .boot { animation: none; } }
     </style>
   </head>
   <body>
     <noscript>BAC EXPRESS a besoin de JavaScript.</noscript>
-    <div id="root"></div>
+    <div id="root"><div class="boot"><svg width="72" height="72" viewBox="0 0 72 72" aria-label="BAC EXPRESS" role="img"><circle cx="6" cy="6" r="1.9" fill="#5C6B94"/><circle cx="21" cy="6" r="1.9" fill="#5C6B94"/><circle cx="36" cy="6" r="1.9" fill="#5C6B94"/><circle cx="51" cy="6" r="2.6" fill="#C5FA42"/><circle cx="66" cy="6" r="1.9" fill="#5C6B94"/><circle cx="6" cy="21" r="1.9" fill="#5C6B94"/><circle cx="21" cy="21" r="1.9" fill="#5C6B94"/><circle cx="36" cy="21" r="2.6" fill="#C5FA42"/><circle cx="51" cy="21" r="1.9" fill="#5C6B94"/><circle cx="66" cy="21" r="1.9" fill="#5C6B94"/><circle cx="6" cy="36" r="1.9" fill="#5C6B94"/><circle cx="21" cy="36" r="2.6" fill="#C5FA42"/><circle cx="36" cy="36" r="2.6" fill="#C5FA42"/><circle cx="51" cy="36" r="2.6" fill="#C5FA42"/><circle cx="66" cy="36" r="1.9" fill="#5C6B94"/><circle cx="6" cy="51" r="1.9" fill="#5C6B94"/><circle cx="21" cy="51" r="1.9" fill="#5C6B94"/><circle cx="36" cy="51" r="2.6" fill="#C5FA42"/><circle cx="51" cy="51" r="1.9" fill="#5C6B94"/><circle cx="66" cy="51" r="1.9" fill="#5C6B94"/><circle cx="6" cy="66" r="1.9" fill="#5C6B94"/><circle cx="21" cy="66" r="2.6" fill="#C5FA42"/><circle cx="36" cy="66" r="1.9" fill="#5C6B94"/><circle cx="51" cy="66" r="1.9" fill="#5C6B94"/><circle cx="66" cy="66" r="1.9" fill="#5C6B94"/><polyline points="51,6 21,36 51,36 21,66" fill="none" stroke="#C5FA42" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
     <script>
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
         addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
