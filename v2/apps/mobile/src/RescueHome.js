@@ -1,0 +1,83 @@
+// Rescue space: guided repair entry, then transfer exercises with error diagnosis.
+// Course first: nothing here is reachable beyond the confirmed stop point.
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { Eyebrow, Title, Headline, Body, Muted, Card, Button, Notice, haptic } from './design/components';
+import { find } from '../../../packages/learning-engine/guided-rescue.mjs';
+import { lookup } from '../../../packages/learning-engine/chapter-lock.mjs';
+import { transferBlocker, nextTransfer, errorProfile } from '../../../packages/learning-engine/transfer.mjs';
+import { diagnose, GENERATABLE } from '../../../packages/math-engine/generator.mjs';
+
+export default function RescueHome({ data, recommendation, onAutoPilot, onRecordTransfer, onGoToday, busy, disabled }) {
+  const ctx = data.lockedContext;
+  const topic = ctx?.topic;
+  const [item, setItem] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [assisted, setAssisted] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  if (!ctx) {
+    return <>
+      <Eyebrow>Rescue</Eyebrow>
+      <Title>D’abord ton cours.</Title>
+      <Card><Body>Rescue répare un point précis que tu as déjà étudié. Confirme d’abord ton dernier point étudié dans Aujourd’hui.</Body>
+        <Button title="Confirmer mon point d’arrêt" variant="primary" onPress={onGoToday} /></Card>
+    </>;
+  }
+
+  const point = lookup(topic)?.point || topic;
+  const repair = data.repairs?.[topic] || data.extendedRepairs?.[topic];
+  const canGuide = recommendation && ['rescue', 'extended_rescue', 'review', 'extended_review'].includes(recommendation.kind);
+  const now = Date.now();
+  const blocker = GENERATABLE.includes(topic) ? transferBlocker(data, topic, now) : null;
+  const profile = errorProfile(data);
+  const diagnosis = item && selected !== null ? diagnose(item, selected) : null;
+
+  function newItem() {
+    try {
+      const seed = (now ^ (data.version * 2654435761)) >>> 0;
+      setItem(nextTransfer(data, topic, seed, now)); setSelected(null); setAssisted(false); setNotice('');
+    } catch (e) { setNotice(e.message); }
+  }
+  async function answer(i) {
+    if (selected !== null || busy) return;
+    const ok = await onRecordTransfer({ item, selected: i, assisted });
+    if (ok) { setSelected(i); haptic(i === item.correct ? 'success' : 'error'); }
+  }
+
+  return <>
+    <Eyebrow>{'Rescue · ' + point}</Eyebrow>
+    <Title>Réparer, puis transférer.</Title>
+    {!!notice && <Notice tone="error">{notice}</Notice>}
+
+    <Card variant="bento">
+      <Eyebrow>1 · Séance guidée</Eyebrow>
+      <Body>{repair ? (repair.state === 'review' ? 'Séance terminée. Une vérification différée est programmée : c’est elle qui comptera comme preuve.' : repair.state === 'consolidated' ? 'Deux vérifications différées réussies sur ce point.' : 'Séance enregistrée.') : 'Diagnostic, règle, exercice guidé, puis une variante.'}</Body>
+      {canGuide && <Button variant="primary" title={['review', 'extended_review'].includes(recommendation.kind) ? 'Reprendre ma vérification' : 'Commencer la séance guidée'} onPress={() => onAutoPilot(recommendation)} disabled={busy || disabled} />}
+      {!canGuide && recommendation?.kind === 'wait' && <Muted>{'Prochaine vérification le ' + new Date(recommendation.dueAt).toLocaleDateString('fr-FR') + '.'}</Muted>}
+    </Card>
+
+    {GENERATABLE.includes(topic) && <Card variant="bento">
+      <Eyebrow>2 · Exercice de transfert</Eyebrow>
+      <Muted>Un problème nouveau, vérifié par le moteur mathématique. Il entraîne et révèle tes erreurs ; il ne remplace pas la vérification différée.</Muted>
+      {blocker && !item ? <Muted>{blocker}</Muted> : !item ? <Button title="Générer un exercice différent" variant="primary" onPress={newItem} disabled={busy || disabled} /> : <View style={{ gap: 10 }}>
+        <Headline accessibilityRole="header">{item.prompt}</Headline>
+        {item.choices.map((ch, i) => <Button key={item.id + i} title={ch}
+          state={selected === null ? 'normal' : i === item.correct ? 'success' : i === selected ? 'error' : 'disabled'}
+          disabled={busy || disabled || (selected !== null && i !== item.correct && i !== selected)}
+          onPress={() => answer(i)} />)}
+        {selected === null && <Button title={assisted ? 'Règle affichée (réponse aidée)' : 'J’ai besoin de la règle'} onPress={() => setAssisted(true)} disabled={assisted || busy} />}
+        {selected === null && assisted && <Body>{find(topic).rule}</Body>}
+        {selected !== null && (diagnosis === null
+          ? <Notice tone="success">{'Juste. ' + item.explanation + ' Ce succès immédiat ne vaut pas preuve de maîtrise.'}</Notice>
+          : <Notice tone="error">{diagnosis.label + ' — ' + diagnosis.repair + ' Correction : ' + item.explanation}</Notice>)}
+        {selected !== null && <Button title="Nouvel exercice" onPress={newItem} disabled={busy || !!transferBlocker(data, topic, Date.now())} />}
+      </View>}
+    </Card>}
+
+    {profile.misconceptions.length > 0 && <Card variant="brutal">
+      <Eyebrow>Erreurs repérées sur ce chapitre</Eyebrow>
+      {profile.misconceptions.map(m => <View key={m.id} style={{ gap: 2 }}><Body style={{ fontWeight: '800' }}>{m.label + ' ×' + m.count}</Body><Muted>{m.repair}</Muted></View>)}
+    </Card>}
+  </>;
+}

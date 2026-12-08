@@ -1,0 +1,60 @@
+// PROJECT INFINITY — transfer exercises and error profile.
+// Pure state transitions. A transfer item is a *new* problem generated after a guided
+// repair, on the confirmed stop point only. It is immediate practice: it is recorded,
+// diagnosed and fed into the error profile, but never counted as proof of mastery
+// (proof stays the delayed, autonomous verification of the historical engine).
+import { generate, diagnose, GENERATABLE, MISCONCEPTIONS } from '../math-engine/generator.mjs';
+import { scopedTopics } from './chapter-lock.mjs';
+import { find } from './guided-rescue.mjs';
+
+export const MAX_TRANSFERS_PER_DAY = 6;
+const DAY = 86400000;
+
+/** Why a transfer is (not) available for `topic`; null when allowed. */
+export function transferBlocker(state, topic, now) {
+  if (!GENERATABLE.includes(topic)) return 'Aucun générateur vérifié pour ce point.';
+  const ctx = state.lockedContext;
+  if (!ctx || ctx.subject !== 'maths' || !scopedTopics(ctx).includes(topic)) return 'Ce point dépasse ton point d’arrêt confirmé.';
+  if (!state.repairs?.[topic]) return 'Termine d’abord la séance guidée de ce point.';
+  const today = (state.transfers || []).filter(t => t.topic === topic && now - t.at < DAY).length;
+  if (today >= MAX_TRANSFERS_PER_DAY) return 'Assez de transferts pour aujourd’hui : la mémoire a besoin d’un délai.';
+  return null;
+}
+
+/** Next transfer item for `topic`, never repeating a prompt already seen or in the catalogue. */
+export function nextTransfer(state, topic, seed, now) {
+  const blocker = transferBlocker(state, topic, now);
+  if (blocker) throw new Error(blocker);
+  const seen = (state.transfers || []).filter(t => t.topic === topic).map(t => t.prompt);
+  const catalogue = find(topic).items.map(i => i.prompt);
+  return generate(topic, seed, { exclude: [...seen, ...catalogue] });
+}
+
+/** Record an answer. Returns the new state; throws on invalid or duplicate input. */
+export function recordTransfer(state, { item, selected, assisted = false, operationId, now }) {
+  if (!item || typeof operationId !== 'string' || !Number.isFinite(now)) throw new Error('Transfert invalide');
+  const blocker = transferBlocker(state, item.topic, now);
+  if (blocker) throw new Error(blocker);
+  if ((state.transfers || []).some(t => t.operationId === operationId)) throw new Error('Réponse déjà enregistrée');
+  const m = diagnose(item, selected);
+  const row = {
+    operationId, topic: item.topic, itemId: item.id, seed: item.seed, prompt: item.prompt, selected,
+    correct: m === null, assisted: !!assisted, misconception: m ? m.id : null, at: now,
+    evidence: 'immediate_transfer', // explicit: not a delayed proof
+  };
+  return { ...state, version: state.version + 1, transfers: [...(state.transfers || []), row] };
+}
+
+/** Aggregated error profile for the confirmed scope (Learning Profile / Gap Radar input). */
+export function errorProfile(state) {
+  const scope = state.lockedContext ? scopedTopics(state.lockedContext) : [];
+  const rows = (state.transfers || []).filter(t => scope.includes(t.topic));
+  const counts = {};
+  for (const r of rows) if (r.misconception) counts[r.misconception] = (counts[r.misconception] || 0) + 1;
+  return {
+    attempts: rows.length,
+    correct: rows.filter(r => r.correct).length,
+    misconceptions: Object.entries(counts).sort((a, b) => b[1] - a[1])
+      .map(([id, count]) => ({ id, count, label: MISCONCEPTIONS[id]?.label || id, repair: MISCONCEPTIONS[id]?.repair || '' })),
+  };
+}
