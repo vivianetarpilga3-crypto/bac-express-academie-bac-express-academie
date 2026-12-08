@@ -1,0 +1,13 @@
+name: Infinity Guardian (manual smoke check)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check existing public app
+        run: |
+          curl --fail --silent --show-error --location --max-time 45 --retry 1 --output /dev/null --write-out 'HTTP %{http_code}; total %{time_total}s\n' https://bac-express-mobile-011-correctif.onrender.com/

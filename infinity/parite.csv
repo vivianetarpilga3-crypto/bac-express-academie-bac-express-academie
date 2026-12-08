@@ -1,0 +1,195 @@
+id,reference_inspiration,exigence,url_a_consulter,source_precise,date_verification,parcours,interet,complexite,dependances,cout,risques,amelioration_bac_express,critere_acceptation,statut
+INF-001,Photomath,Scan imprimé,https://photomath.com/,,,,,,,,,,,A auditer
+INF-002,Photomath,Scan manuscrit,https://photomath.com/,,,,,,,,,,,A auditer
+INF-003,Photomath,Import multiphoto,https://photomath.com/,,,,,,,,,,,A auditer
+INF-004,Photomath,Reconnaissance de formules,https://photomath.com/,,,,,,,,,,,A auditer
+INF-005,Photomath,Clavier scientifique,https://photomath.com/,,,,,,,,,,,A auditer
+INF-006,Photomath,Calculatrice,https://photomath.com/,,,,,,,,,,,A auditer
+INF-007,Photomath,Solveur symbolique,https://photomath.com/,,,,,,,,,,,A auditer
+INF-008,Photomath,Résolution pas à pas,https://photomath.com/,,,,,,,,,,,A auditer
+INF-009,Photomath,Méthodes alternatives,https://photomath.com/,,,,,,,,,,,A auditer
+INF-010,Photomath,Indices progressifs,https://photomath.com/,,,,,,,,,,,A auditer
+INF-011,Photomath,Problèmes rédigés,https://photomath.com/,,,,,,,,,,,A auditer
+INF-012,Photomath,Graphiques interactifs,https://photomath.com/,,,,,,,,,,,A auditer
+INF-013,Photomath,Tangentes,https://photomath.com/,,,,,,,,,,,A auditer
+INF-014,Photomath,Tableaux de signes,https://photomath.com/,,,,,,,,,,,A auditer
+INF-015,Photomath,Tableaux de variations,https://photomath.com/,,,,,,,,,,,A auditer
+INF-016,Photomath,Arbres de probabilités,https://photomath.com/,,,,,,,,,,,A auditer
+INF-017,Photomath,Géométrie dynamique,https://photomath.com/,,,,,,,,,,,A auditer
+INF-018,Photomath,Suites,https://photomath.com/,,,,,,,,,,,A auditer
+INF-019,Photomath,Intégrales,https://photomath.com/,,,,,,,,,,,A auditer
+INF-020,Photomath,Équations différentielles,https://photomath.com/,,,,,,,,,,,A auditer
+INF-021,Photomath,Tutoriels animés,https://photomath.com/,,,,,,,,,,,A auditer
+INF-022,Photomath,Explications vocales,https://photomath.com/,,,,,,,,,,,A auditer
+INF-023,Photomath,Vérification symbolique,https://photomath.com/,,,,,,,,,,,A auditer
+INF-024,Photomath,Python sécurisé,https://photomath.com/,,,,,,,,,,,A auditer
+INF-025,Photomath,Simulations physiques,https://photomath.com/,,,,,,,,,,,A auditer
+INF-026,Photomath,Circuits,https://photomath.com/,,,,,,,,,,,A auditer
+INF-027,Photomath,Chimie,https://photomath.com/,,,,,,,,,,,A auditer
+INF-028,Kartable,Programmes officiels,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-029,Kartable,Niveaux,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-030,Kartable,Matières,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-031,Kartable,Chapitres,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-032,Kartable,Cours complets,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-033,Kartable,Définitions,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-034,Kartable,Propriétés,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-035,Kartable,Démonstrations,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-036,Kartable,Formules,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-037,Kartable,Exemples,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-038,Kartable,Méthodes,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-039,Kartable,Fiches,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-040,Kartable,Exercices progressifs,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-041,Kartable,Corrections rédigées,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-042,Kartable,Annales,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-043,Kartable,Sujets bac,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-044,Kartable,Méthodologie,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-045,Kartable,Prérequis,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-046,Kartable,Favoris,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-047,Kartable,Historique,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-048,Kartable,Recherche,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-049,Kartable,Hors connexion,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-050,Kartable,Téléchargement,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-051,Kartable,Validation pédagogique,https://www.kartable.fr/,,,,,,,,,,,A auditer
+INF-052,Quizlet,Flashcards manuelles,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-053,Quizlet,Flashcards IA,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-054,Quizlet,Cartes texte,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-055,Quizlet,Cartes images,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-056,Quizlet,Cartes audio,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-057,Quizlet,Schémas,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-058,Quizlet,Cartes à trous,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-059,Quizlet,Masquage image,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-060,Quizlet,QCM,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-061,Quizlet,Vrai faux,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-062,Quizlet,Questions ouvertes,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-063,Quizlet,Dictée,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-064,Quizlet,Orthographe,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-065,Quizlet,Tests personnalisés,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-066,Quizlet,Tests chronométrés,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-067,Quizlet,Apprentissage adaptatif,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-068,Quizlet,Jeux association,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-069,Quizlet,Jeux rapidité,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-070,Quizlet,Jeux blocs,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-071,Quizlet,Jeux mémoire,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-072,Quizlet,Activités collectives,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-073,Quizlet,Dossiers,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-074,Quizlet,Partage,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-075,Quizlet,Fiches automatiques,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-076,Quizlet,Résumés,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-077,Quizlet,Podcasts,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-078,Quizlet,Statistiques,https://help.quizlet.com/,,,,,,,,,,,A auditer
+INF-079,Astra AI,Professeur IA,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-080,Astra AI,Assistant vocal,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-081,Astra AI,Assistant texte,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-082,Astra AI,Aide devoirs,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-083,Astra AI,Import notes,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-084,Astra AI,Import PDF,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-085,Astra AI,Import photos,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-086,Astra AI,Import présentations,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-087,Astra AI,Import examens,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-088,Astra AI,Objectifs,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-089,Astra AI,Dates examens,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-090,Astra AI,Planning automatique,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-091,Astra AI,Parcours personnalisé,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-092,Astra AI,Leçons interactives,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-093,Astra AI,Podcasts,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-094,Astra AI,Vidéos,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-095,Astra AI,Examens oraux,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-096,Astra AI,Examens écrits,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-097,Astra AI,Évaluation orale,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-098,Astra AI,Détection lacunes,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-099,Astra AI,Difficulté adaptative,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-100,Astra AI,Rapports,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-101,Astra AI,Espace enseignant,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-102,Astra AI,Espace parent,https://astra-ai.co/fr/,,,,,,,,,,,A auditer
+INF-103,StudyFetch,Import audio,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-104,StudyFetch,Import vidéo,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-105,StudyFetch,Liens autorisés,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-106,StudyFetch,Enregistrement avec autorisation,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-107,StudyFetch,Transcription,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-108,StudyFetch,Prise de notes,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-109,StudyFetch,Questions sur documents,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-110,StudyFetch,Provenance précise,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-111,StudyFetch,Cartes conceptuelles,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-112,StudyFetch,Schémas,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-113,StudyFetch,Génération cours,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-114,StudyFetch,Fiches,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-115,StudyFetch,Résumés,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-116,StudyFetch,Quiz,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-117,StudyFetch,Exercices,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-118,StudyFetch,Examens,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-119,StudyFetch,Podcasts interactifs,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-120,StudyFetch,Vidéos pédagogiques,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-121,StudyFetch,Jeux générés,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-122,StudyFetch,Dossiers,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-123,StudyFetch,Bibliothèque,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-124,StudyFetch,Historique,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-125,StudyFetch,Correction devoirs,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-126,StudyFetch,Barème,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-127,StudyFetch,Dissertation,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-128,StudyFetch,Comparaison tentatives,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-129,StudyFetch,Impression,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-130,StudyFetch,Export,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-131,StudyFetch,Intégrations scolaires,https://www.studyfetch.com/tools,,,,,,,,,,,A auditer
+INF-132,Espiga/Alex,Clavier bilingue,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-133,Espiga/Alex,Traduction,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-134,Espiga/Alex,Conjugaison,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-135,Espiga/Alex,Vocabulaire personnel,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-136,Espiga/Alex,Mini leçons,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-137,Espiga/Alex,Test de niveau,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-138,Espiga/Alex,Défis,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-139,Espiga/Alex,Widgets,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-140,Espiga/Alex,Notifications,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-141,Espiga/Alex,Partage système,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-142,Espiga/Alex,Actions rapides,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-143,Espiga/Alex,Synchronisation,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-144,Espiga/Alex,Hors connexion,https://apps.apple.com/fr/app/alex-apprends-des-langues/id6805045670,,,,,,,,,,,A auditer
+INF-145,Knowunity,Bibliothèque communautaire,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-146,Knowunity,Fiches partagées,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-147,Knowunity,Collaboration,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-148,Knowunity,Groupes,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-149,Knowunity,Classes virtuelles,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-150,Knowunity,Emploi du temps,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-151,Knowunity,Calendrier,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-152,Knowunity,Objectifs,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-153,Knowunity,Coach,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-154,Knowunity,Révisions vocales,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-155,Knowunity,Défis,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-156,Knowunity,Signalements,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-157,Knowunity,Modération,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-158,Knowunity,Validation,https://knowunity.fr/,,,,,,,,,,,A auditer
+INF-159,Anki,FSRS,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-160,Anki,Dates de rappel,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-161,Anki,Rétention,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-162,Anki,Difficulté,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-163,Anki,Cartes à trous,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-164,Anki,Masquage images,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-165,Anki,Multimédia,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-166,Anki,Modèles,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-167,Anki,Étiquettes,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-168,Anki,Paquets,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-169,Anki,Statistiques,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-170,Anki,Synchronisation,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-171,Anki,Import,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-172,Anki,Export,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-173,Anki,Hors connexion,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-174,Anki,Intervalles adaptatifs,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-175,Anki,Réactivation,https://docs.ankiweb.net/,,,,,,,,,,,A auditer
+INF-176,BAC EXPRESS,Course Lock,,,,,,,,,,,,A auditer
+INF-177,BAC EXPRESS,Rescue,,,,,,,,,,,,A auditer
+INF-178,BAC EXPRESS,AutoPilot,,,,,,,,,,,,A auditer
+INF-179,BAC EXPRESS,Error Repair,,,,,,,,,,,,A auditer
+INF-180,BAC EXPRESS,Proof of Mastery,,,,,,,,,,,,A auditer
+INF-181,BAC EXPRESS,Gap Radar,,,,,,,,,,,,A auditer
+INF-182,BAC EXPRESS,Time Travel,,,,,,,,,,,,A auditer
+INF-183,BAC EXPRESS,Learning Profile,,,,,,,,,,,,A auditer
+INF-184,BAC EXPRESS,Live Copy,,,,,,,,,,,,A auditer
+INF-185,BAC EXPRESS,Coach,,,,,,,,,,,,A auditer
+INF-186,BAC EXPRESS,Point Engine,,,,,,,,,,,,A auditer
+INF-187,BAC EXPRESS,Mode Stress Zéro,,,,,,,,,,,,A auditer
+INF-188,BAC EXPRESS,Guardian,,,,,,,,,,,,A auditer
+INF-189,BAC EXPRESS,Grand oral,,,,,,,,,,,,A auditer
+INF-190,BAC EXPRESS,Accessibilité,,,,,,,,,,,,A auditer
+INF-191,BAC EXPRESS,Comptes,,,,,,,,,,,,A auditer
+INF-192,BAC EXPRESS,Suppression des données,,,,,,,,,,,,A auditer
+INF-193,BAC EXPRESS,Reprise de séance,,,,,,,,,,,,A auditer
+INF-194,BAC EXPRESS,Tests de transfert,,,,,,,,,,,,A auditer
