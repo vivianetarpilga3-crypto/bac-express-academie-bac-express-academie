@@ -17,11 +17,39 @@
    budgets) doit être verte avant tout redéploiement.
 6. **Clore** le ticket avec la cause, le correctif et le test ajouté pour éviter la récidive.
 
-## Risques acceptés (revus le 2026-12-08)
-- `npm audit --omit=dev` : 3 vulnérabilités élevées (`tar`, `image-size` via `@expo/cli` et
-  `metro` ; `postcss` via `expo`). Ce sont des outils de build épinglés par Expo SDK 54,
-  absents du bundle exécuté chez l'élève. Correction = montée majeure d'Expo : à planifier,
-  pas à forcer. Le contrôle hebdomadaire échoue sur toute vulnérabilité critique.
+## Secret détecté (`secrets-scan` rouge, alerte GitHub, ou fuite constatée)
+L'ordre compte : **un secret poussé est compromis**, le supprimer du code ne suffit pas.
+1. **Révoquer d'abord** (minutes, pas heures), chez le fournisseur : GitHub (Settings →
+   Developer settings → jetons ; ou clé de déploiement), Expo (expo.dev → Access tokens),
+   Render (Account settings → API keys), Anthropic / OpenAI (console → API keys), npm
+   (`npm token revoke`), AWS/Google selon le cas. Clé privée : révoquer le certificat associé.
+2. **Émettre un nouveau secret** et le ranger uniquement dans les secrets GitHub/Render/EAS,
+   jamais dans le dépôt ni dans un fichier `.env` suivi (`.env.example` sans valeur seulement).
+3. **Évaluer l'exposition** : depuis quand le secret est public (dépôt public = indexé par
+   des robots en quelques minutes), journaux d'usage du fournisseur, facturation anormale.
+   Données d'élèves mineurs concernées → prévenir le responsable de traitement.
+4. **Retirer du code** par un commit normal sur la branche de travail. Réécrire l'historique
+   (`git filter-repo`) seulement après révocation, avec accord, et jamais sur `main` ou les
+   branches stables sans décision humaine ; les copies (forks, caches, artefacts) restent.
+5. **Faux positif** : ajouter une entrée justifiée dans `guardian/secrets-allowlist.json`
+   (chemin exact, règle, raison) via une PR relue — jamais pour faire taire un vrai secret.
+6. Clore avec la cause et le contrôle ajouté. Le scanner masque toujours la valeur (4
+   premiers caractères + longueur) : ne pas recopier le secret complet dans un ticket.
+
+## Parcours distant (`remote-smoke`) rouge
+Lire les captures (`infinity-remote-smoke`), puis appliquer les étapes 1 à 6 ci-dessus
+(Procédure d'incident). « commit servi ≠ attendu » = la préversion ne sert pas le commit
+validé : redéployer le bon commit, ne pas modifier la variable pour faire passer le test.
+
+## Risques acceptés (revus le 2026-12-08, détail : `infinity/reviews/security-2026-12-phase2.md`)
+- `npm audit --omit=dev` : 3 vulnérabilités élevées (`tar` via `@expo/cli`, `image-size`
+  via `metro`, `postcss` via `@expo/metro-config`). Vérifié sur les 3 exports avec cartes
+  de sources : **aucun** de ces modules n'est dans le bundle de l'élève ; `tar` ne sert
+  qu'à `expo prebuild`/téléchargement d'Expo Go, `image-size` aux images importées (0
+  aujourd'hui), `postcss` jamais (aucun CSS). Overrides testés : `postcss 8.5.34` validé
+  (patch prêt, non appliqué) ; `tar 8` casse `expo prebuild`, `image-size 2` casse Metro
+  dès la première image → interdits. Correction complète = Expo SDK 58. Le contrôle
+  hebdomadaire échoue sur toute vulnérabilité critique.
 
 ## Leçon du 2026-12-08
 `npm audit fix` (sans `--force`) a imbriqué une seconde copie de `react-native` et de
