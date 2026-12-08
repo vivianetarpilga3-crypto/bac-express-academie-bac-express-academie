@@ -33,7 +33,7 @@ export default function FreeAnswerInput({ expected, kind = 'polynomial', variabl
     setResult(r);
     haptic(r.status === 'correct' ? 'success' : r.status === 'incorrect' ? 'error' : 'light');
     announce(TITLE[r.status] + '. ' + r.feedback);
-    onResult?.(r);
+    onResult?.({ ...r, input: text });
   }
 
   return <Card>

@@ -69,3 +69,17 @@ console.log(`${n} transfer assertions passed`);
   assert.equal(errorProfile(s3).correct, errorProfile(s).correct); assert.equal(errorProfile(s3).assisted, 1);
   console.log('quiet window before review, forged item refusal, assisted answers not counted: ok');
 }
+{ // free answer (Phase II): re-checked deterministically, unreadable not recorded
+  const { specFromPrompt } = await import('../math-engine/free-answer.mjs');
+  const it = nextTransfer(s, 'power', 4242, now);
+  const spec = specFromPrompt(it.prompt);
+  assert.ok(spec, 'spec recomputed from prompt: ' + it.prompt);
+  const ok1 = recordTransfer(s, { item: it, freeAnswer: spec.expected, operationId: 'f1', now });
+  const row = ok1.transfers.at(-1);
+  assert.equal(row.correct, true); assert.equal(row.mode, 'free'); assert.equal(row.selected, null);
+  const bad = recordTransfer(s, { item: it, freeAnswer: '0', operationId: 'f2', now });
+  assert.equal(bad.transfers.at(-1).correct, false); assert.ok(bad.transfers.at(-1).misconception);
+  assert.throws(() => recordTransfer(s, { item: it, freeAnswer: '', operationId: 'f3', now }));
+  assert.ok(errorProfile(bad).misconceptions.every(m => m.label && m.repair), 'labels for every recorded error');
+  console.log('free-answer transfers: recorded after deterministic re-check: ok');
+}

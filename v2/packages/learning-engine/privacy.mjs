@@ -14,6 +14,7 @@ const CATEGORIES = [
   ['repairs', 'Réparations', 'État des points réparés et dates des prochaines vérifications.', s => Object.keys(s.repairs || {}).length + Object.keys(s.extendedRepairs || {}).length],
   ['events', 'Journal', 'Actions enregistrées (séance terminée, vérification faite).', s => (s.events || []).length],
   ['transfers', 'Exercices de transfert', 'Variantes faites et erreurs types repérées.', s => (s.transfers || []).length],
+  ['physicsTransfers', 'Transferts de physique', 'Réponses libres aux exercices de physique et erreurs repérées.', s => (s.physicsTransfers || []).length],
   ['memory', 'Cartes de mémorisation', 'Cartes créées à partir de tes erreurs et historique de révision.', s => Object.keys(s.memory?.cards || {}).length],
   ['studio', 'Studio', 'Supports générés à partir de ton cours, avec leur provenance.', s => Object.keys(s.studio?.resources || {}).length],
   ['rescueDraft', 'Séance en cours', 'Étape atteinte dans une séance non terminée.', s => (s.rescueDraft ? 1 : 0)],

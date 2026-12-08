@@ -5,6 +5,7 @@
 // (proof stays the delayed, autonomous verification of the historical engine).
 import { generate, diagnose, GENERATABLE, MISCONCEPTIONS } from '../math-engine/generator.mjs';
 import { auditItem } from '../math-engine/audit.mjs';
+import { checkFreeAnswer, specFromPrompt } from '../math-engine/free-answer.mjs';
 import { scopedTopics } from './chapter-lock.mjs';
 import { find } from './guided-rescue.mjs';
 
@@ -39,7 +40,7 @@ export function nextTransfer(state, topic, seed, now) {
 }
 
 /** Record an answer. Returns the new state; throws on invalid or duplicate input. */
-export function recordTransfer(state, { item, selected, assisted = false, operationId, now }) {
+export function recordTransfer(state, { item, selected, freeAnswer, assisted = false, operationId, now }) {
   if (!item || typeof operationId !== 'string' || !Number.isFinite(now)) throw new Error('Transfert invalide');
   const blocker = transferBlocker(state, item.topic, now);
   if (blocker) throw new Error(blocker);
@@ -47,9 +48,20 @@ export function recordTransfer(state, { item, selected, assisted = false, operat
   // Never trust an item handed in from outside: recompute it deterministically.
   const audit = auditItem(item);
   if (!audit.recognised || !audit.ok) throw new Error('Exercice refusé : vérification mathématique impossible.');
-  const m = diagnose(item, selected);
+  let m, mode = 'choice';
+  if (typeof freeAnswer === 'string') {
+    // Free answer: re-read and re-check deterministically; an unreadable or ambiguous
+    // writing is not recorded (the student is asked to clarify, nothing is guessed).
+    const spec = specFromPrompt(item.prompt);
+    if (!spec) throw new Error('Réponse libre indisponible pour cet exercice.');
+    const r = checkFreeAnswer(freeAnswer, spec.expected, { kind: spec.kind, context: spec.context });
+    if (r.status === 'unreadable' || r.status === 'ambiguous') throw new Error(r.feedback);
+    m = ['correct', 'equivalent-unsimplified'].includes(r.status) ? null : (r.diagnosis ? { id: r.diagnosis.id } : { id: 'unclassified' });
+    selected = null; mode = 'free';
+  } else m = diagnose(item, selected);
   const row = {
-    operationId, topic: item.topic, itemId: item.id, seed: item.seed, prompt: item.prompt, selected,
+    operationId, topic: item.topic, itemId: item.id, seed: item.seed, prompt: item.prompt, selected, mode,
+    ...(mode === 'free' ? { answer: freeAnswer.slice(0, 200) } : {}),
     correct: m === null, assisted: !!assisted, misconception: m ? m.id : null, at: now,
     evidence: 'immediate_transfer', // explicit: not a delayed proof
   };
@@ -67,6 +79,6 @@ export function errorProfile(state) {
     correct: rows.filter(r => r.correct && !r.assisted).length,
     assisted: rows.filter(r => r.assisted).length,
     misconceptions: Object.entries(counts).sort((a, b) => b[1] - a[1])
-      .map(([id, count]) => ({ id, count, label: MISCONCEPTIONS[id]?.label || id, repair: MISCONCEPTIONS[id]?.repair || '' })),
+      .map(([id, count]) => ({ id, count, label: MISCONCEPTIONS[id]?.label || (id === 'unclassified' ? 'Erreur non classée' : id), repair: MISCONCEPTIONS[id]?.repair || (id === 'unclassified' ? 'Ta réponse ne correspond à aucune erreur type connue : reprends la règle étape par étape.' : '') })),
   };
 }

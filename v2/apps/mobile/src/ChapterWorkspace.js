@@ -33,7 +33,7 @@ async function localCoursePage(asset,budget){
  }finally{if(revoke)globalThis.URL.revokeObjectURL(revoke)}
 }
 
-export default function ChapterWorkspace({context,courseImages,onConfirm,onMathRepair,onReview,onStudy,recommendation,onAutoPilot,repairState,revision=0,attempts=[],stressZero,onStressZero,c,styles,busy,disabled}){
+export default function ChapterWorkspace({context,courseImages,onConfirm,onMathRepair,onReview,onStudy,recommendation,onAutoPilot,nextAction=null,repairState,revision=0,attempts=[],stressZero,onStressZero,c,styles,busy,disabled}){
  const [editing,setEditing]=useState(!context),[subject,setSubject]=useState(null),[chapter,setChapter]=useState(null),[source,setSource]=useState("selection"),[photo,setPhoto]=useState(null),[excerpt,setExcerpt]=useState(""),[mode,setMode]=useState(null),[tone,setTone]=useState("neutral"),[assistant,setAssistant]=useState(false),[reply,setReply]=useState(""),[result,setResult]=useState(null),[writing,setWriting]=useState(""),[method,setMethod]=useState("dissertation"),[marked,setMarked]=useState([]),[copy,setCopy]=useState(null),[errorNote,setErrorNote]=useState(""),[notice,setNotice]=useState(""),[picking,setPicking]=useState(false);
  const gate=useRef(false);const [showOther,setShowOther]=useState(false),[showCourse,setShowCourse]=useState(false);
  const {t:theme}=useTheme();
@@ -88,10 +88,10 @@ export default function ChapterWorkspace({context,courseImages,onConfirm,onMathR
  {muted("Point d’arrêt confirmé · référence pédagogique originale, pas une synthèse de ton document.")}
  {courseImages?.length>0&&(!mode||mode==='understand'||mode==='memorize'||mode==='repair')&&card(<>{button(showCourse?'Masquer mon cours':'Revoir mon cours',()=>setShowCourse(v=>!v))}{showCourse&&courseImages.map((uri,i)=><View key={i}>{muted('Page '+(i+1)+' / '+courseImages.length)}{preview(uri)}</View>)}</>)}
  {!mode?<>
- <Card variant="hero" style={{overflow:'hidden'}}>
+ {nextAction||<Card variant="hero" style={{overflow:'hidden'}}>
   <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'flex-start',gap:12}}><View style={{flex:1,gap:6}}>{label('AUTOPILOT · POINT CONFIRMÉ')}<Headline>Prochaine action</Headline></View><ProofGrid cols={5} rows={5} width={44} height={44} pad={4} dot={1.2} stroke={2.6}/></View>
   {recommendation&&['rescue','review','extended_rescue','extended_review'].includes(recommendation.kind)?button(['review','extended_review'].includes(recommendation.kind)?'Reprendre ma vérification':'Commencer ma séance guidée',()=>onAutoPilot(recommendation),true):muted(recommendation?.kind==='wait'?'Prochain rappel prévu : '+new Date(recommendation.dueAt).toLocaleDateString('fr-FR')+'. Tu peux revoir le cours.':recommendation?.kind==='consolidated'?'Deux vérifications différées réussies.':recommendation?.kind==='method_reviewed'?'Méthode retravaillée, sans note automatique.':'Aucune nouvelle variante disponible.')}
- </Card>
+ </Card>}
  <Surface title={stressZero?'Désactiver le mode Stress Zéro':'Mode Stress Zéro'} onPress={onStressZero} selected={stressZero} disabled={off(false)}>
   <View style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={{width:12,height:12,borderRadius:6,borderWidth:2,borderColor:theme.violet,backgroundColor:stressZero?theme.violet:'transparent'}}/><Label style={{flex:1}}>{stressZero?'Désactiver le mode Stress Zéro':'Mode Stress Zéro'}</Label></View>
   {stressZero&&muted('Une seule mission proposée. Tu peux arrêter sans pénalité ; aucune durée garantie.')}

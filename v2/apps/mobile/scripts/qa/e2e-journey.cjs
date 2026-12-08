@@ -39,12 +39,19 @@ server.listen(0, '127.0.0.1', async () => {
     // Pick a wrong answer deliberately: the first choice button that is not the correct one is unknown,
     // so pick each until a diagnosis appears.
     const before = await page.getByRole('button').allInnerTexts();
-    const choices = before.filter(t => /x/.test(t) && !/exercice|règle|séance|Générer/i.test(t));
+    const choices = before.filter(t => /x/.test(t) && !/exercice|règle|séance|Générer|^\s*Choix\s*$|Réponse libre/i.test(t));
     await click(choices[0].trim());
     await page.getByText(/Juste\.|Correction :/).first().waitFor({ timeout: 5000 }); step('answer diagnosed (correct or misconception + repair)'); await shot('04-diagnosis');
     await page.reload(); await page.waitForTimeout(800);
     await page.getByRole('tab', { name: 'Progression' }).click(); await see('Transferts', 'progression after reload');
     await see('en autonomie sur 1', 'transfer persisted'); await see('entraînement, pas preuve', 'transfer persisted locally and labelled as practice'); await shot('05-progression');
+    // Phase II: data inventory + export in Progression, Studio and Lab in Agent, free answer in Rescue.
+    await see('Mes données', 'data inventory shown'); await see('Exporter mes données', 'export offered');
+    await page.getByRole('tab', { name: 'Agent' }).click(); await see('Ton cours, sous toutes ses formes', 'Studio opened (lazy chunk loaded)'); await shot('06-studio');
+    await see('Fiche', 'studio resources listed');
+    await click('Laboratoire'); await see('Manipuler pour comprendre', 'Lab shelf opened'); await shot('07-lab');
+    await page.getByRole('tab', { name: 'Rescue' }).click(); await see('Réparer, puis transférer', 'back to Rescue');
+    await page.getByRole('tab', { name: 'Aujourd’hui' }).click(); await see('AutoPilot', 'AutoPilot+ card with its reason'); await shot('08-today-autopilot');
     if (errors.length) throw new Error('console errors: ' + errors.join(' | '));
     console.log('E2E journey passed');
   } catch (e) { console.error('E2E FAILED:', e.message); await shot('failure'); process.exitCode = 1; }
