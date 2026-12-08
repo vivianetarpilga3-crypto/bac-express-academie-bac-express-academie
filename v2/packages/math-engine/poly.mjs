@@ -75,7 +75,7 @@ export const Poly = {
  * (3x², 2(x+1)), parentheses, integer powers, rational constants. Throws on anything
  * outside that grammar instead of guessing.
  */
-export const MAX_EXPONENT = 12, MAX_INPUT = 200;
+export const MAX_EXPONENT = 12, MAX_INPUT = 200, MAX_DEGREE = 144;
 export function parsePoly(text, v = 'x') {
   if (typeof text === 'string' && text.length > MAX_INPUT) throw new SyntaxError('Expression trop longue');
   const s = normalize(text);
@@ -85,8 +85,20 @@ export function parsePoly(text, v = 'x') {
   function number() { const m = /^\d+(?:\.\d+)?/.exec(s.slice(i)); if (!m) fail(); i += m[0].length; return parseNumber(m[0]); }
   function power(base) {
     if (peek() !== '^') return base;
-    i++; const m = /^\d+/.exec(s.slice(i)); if (!m || Number(m[0]) > MAX_EXPONENT) fail(); i += m[0].length;
-    let r = new Map([[0, rat(1)]]); for (let k = 0; k < Number(m[0]); k++) r = Poly.mul(r, base); return r;
+    i++;
+    let k;
+    if (peek() === '(') {
+      // Parenthesised constant exponent, as students write it: x^(3-1).
+      i++; const e = expr(); if (peek() !== ')') fail(); i++;
+      const c = e.get(0) || rat(0);
+      if (Poly.degree(e) > 0 || c.d !== 1n || c.n < 0n || c.n > BigInt(MAX_EXPONENT)) fail();
+      k = Number(c.n);
+    } else {
+      const m = /^\d+/.exec(s.slice(i)); if (!m || Number(m[0]) > MAX_EXPONENT) fail(); i += m[0].length; k = Number(m[0]);
+    }
+    // Bound the work: nested powers such as ((x+1)^12)^12)^12 would explode.
+    if (Math.max(0, Poly.degree(base)) * k > MAX_DEGREE) fail();
+    let r = new Map([[0, rat(1)]]); for (let j = 0; j < k; j++) r = Poly.mul(r, base); return r;
   }
   function atom() {
     const c = peek();

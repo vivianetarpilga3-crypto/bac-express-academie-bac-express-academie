@@ -19,6 +19,12 @@ export const MISCONCEPTIONS = {
   'initial-term-dropped': { label: 'Terme initial oublié', repair: 'uₙ = u₀ + nr : on part de u₀, on ne calcule pas seulement nr.' },
   'zero-sign': { label: 'Signe du zéro inversé', repair: 'ax + b = 0 donne x = −b / a.' },
   'zero-no-division': { label: 'Division par a oubliée', repair: 'Isole x : divise par le coefficient a.' },
+  // Free-answer and step-by-step diagnoses (free-answer.mjs, reasoning.mjs).
+  'sign-flip': { label: 'Erreur de signe', repair: 'Recopie le signe de chaque terme : la dérivée de −a·xⁿ est −a·n·xⁿ⁻¹.' },
+  'not-derived': { label: 'Fonction recopiée sans être dérivée', repair: 'Applique la règle à chaque terme : (xⁿ)′ = n·xⁿ⁻¹.' },
+  'tangent-intercept': { label: 'Produit f′(a)(x − a) mal développé', repair: 'Développe f′(a)(x − a) : le terme −a·f′(a) s’ajoute à f(a).' },
+  'tangent-fa-lost': { label: 'f(a) oublié dans la tangente', repair: 'La tangente s’écrit y = f(a) + f′(a)(x − a) : n’oublie pas f(a).' },
+  'arith-as-geo': { label: 'Suite arithmétique traitée comme géométrique', repair: 'Arithmétique : uₙ = u₀ + n·r, on ajoute r à chaque étape.' },
 };
 
 // ---------- seeded PRNG (mulberry32) ----------
