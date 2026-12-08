@@ -26,16 +26,22 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: v2/apps/mobile/package-lock.json
+      - name: Secrets scan (tracked files, redacted output)
+        working-directory: .
+        run: node guardian/secrets-scan.mjs
       - run: npm ci --no-audit --no-fund
       - name: Single copy of react-native (a nested copy breaks native bundles)
         run: test ! -e node_modules/react-native/node_modules/react-native && npm ls react-native
+      - name: Dependency hygiene (lockfile, official registry, Expo SDK coherence)
+        working-directory: .
+        run: node guardian/deps-check.mjs v2/apps/mobile
       - name: Unit, engine, math and design-system suites
         run: npm test
       - name: Guardian self-test and cost guard
         working-directory: .
         run: |
           node guardian/selftest.mjs
-          node guardian/cost-guard.mjs .github/workflows
+          node guardian/cost-guard.mjs .github/workflows --measured guardian/measurements/actions-runs-2026-12-08.json
       - run: npx expo install --check
       - name: Export web, Android and iOS bundles
         run: for p in web android ios; do npx expo export --platform $p --output-dir dist/$p; done
