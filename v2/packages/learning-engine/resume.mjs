@@ -1,0 +1,38 @@
+// Exact resumption of interrupted activities beyond guided sessions (which already
+// resume through rescue-draft): transfer item, delayed verification, card review.
+// A resume point is refused when it is stale, outside the confirmed scope, or when the
+// confirmed course changed since (contextRevision), so nothing resumes "elsewhere".
+import { scopedTopics } from './chapter-lock.mjs';
+import { auditItem } from '../math-engine/audit.mjs';
+
+export const RESUME_TTL = 48 * 3600000;
+export const RESUME_KINDS = ['transfer', 'review', 'memory'];
+
+export function setResume(state, { kind, topic, payload = {}, now }) {
+  if (!RESUME_KINDS.includes(kind)) throw new Error('Reprise inconnue');
+  if (!Number.isFinite(now)) throw new Error('Date invalide');
+  if (!state.lockedContext || !scopedTopics(state.lockedContext).includes(topic)) throw new Error('Reprise hors de ton point d’arrêt');
+  if (kind === 'transfer') {
+    const a = auditItem(payload.item || {});
+    if (!a.recognised || !a.ok) throw new Error('Exercice de reprise invalide');
+  }
+  const point = { kind, topic, payload: JSON.parse(JSON.stringify(payload)), contextRevision: state.contextRevision || 0, at: now };
+  return { ...state, resume: point };
+}
+
+/** The valid resume point, or null (stale / other course / out of scope / malformed). */
+export function getResume(state, now) {
+  const r = state.resume;
+  if (!r || !RESUME_KINDS.includes(r.kind) || !Number.isFinite(r.at)) return null;
+  if (now - r.at > RESUME_TTL || now < r.at) return null;
+  if ((state.contextRevision || 0) !== r.contextRevision) return null;
+  if (!state.lockedContext || !scopedTopics(state.lockedContext).includes(r.topic)) return null;
+  if (r.kind === 'transfer') { const a = auditItem(r.payload?.item || {}); if (!a.recognised || !a.ok) return null; }
+  return r;
+}
+
+export function clearResume(state) {
+  if (!state.resume) return state;
+  const { resume, ...rest } = state;
+  return rest;
+}
