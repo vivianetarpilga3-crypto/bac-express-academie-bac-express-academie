@@ -6,10 +6,15 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "fr.bacexpress.mobilelab"
+      "bundleIdentifier": "fr.bacexpress.mobilelab",
+      "icon": "./assets/icon.png"
     },
     "android": {
-      "package": "fr.bacexpress.mobilelab"
+      "package": "fr.bacexpress.mobilelab",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#080B14"
+      }
     },
     "plugins": [
       [
@@ -27,6 +32,12 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./public/icons/icon-192.png"
+    },
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#080B14"
     }
   }
 }

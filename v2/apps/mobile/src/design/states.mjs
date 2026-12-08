@@ -41,6 +41,7 @@ export function cardAppearance(t, variant = 'default') {
     editorial: { bg: 'transparent', border: t.line, borderWidth: 0, radius: 0, fg: t.ink },
     brutal: { bg: t.card, border: t.ink, borderWidth: 2, radius: 6, fg: t.ink },
     accent: { bg: t.accent, border: t.accent, borderWidth: 1, radius: 28, fg: t.onAccent },
+    hero: { bg: t.card, border: t.lineStrong, borderWidth: 1, radius: 30, fg: t.ink },
   }[variant];
   if (!v) throw new Error('Variante de carte inconnue : ' + variant);
   return v;
@@ -56,3 +57,44 @@ export function noticeAppearance(t, tone = 'info') {
   if (!v) throw new Error('Ton inconnu : ' + tone);
   return v;
 }
+
+/** Segmented control segment. */
+export function segmentAppearance(t, selected = false, disabled = false) {
+  return { bg: selected ? t.card : t.sub, border: selected ? t.lineStrong : t.sub, fg: selected ? t.ink : t.muted, opacity: disabled ? 0.45 : 1, interactive: !disabled };
+}
+
+/** Pressable surface with elevation; state ∈ rest | pressed | selected | disabled. */
+export const SURFACE_STATES = ['rest', 'pressed', 'selected', 'disabled'];
+export function surfaceAppearance(t, state = 'rest', tone = 'default') {
+  if (!SURFACE_STATES.includes(state)) throw new Error('État de surface inconnu : ' + state);
+  const accent = tone === 'accent';
+  return {
+    bg: accent ? t.accent : t.card,
+    fg: accent ? t.onAccent : t.ink,
+    border: accent ? t.accent : state === 'selected' ? t.violet : state === 'pressed' ? t.lineStrong : t.line,
+    borderWidth: state === 'selected' ? 2 : 1,
+    elevation: state === 'pressed' || state === 'disabled' ? 0 : state === 'selected' ? 2 : 1,
+    scale: state === 'pressed' ? 0.98 : 1,
+    opacity: state === 'disabled' ? 0.45 : 1,
+    interactive: state !== 'disabled',
+  };
+}
+
+/** Transient toast. */
+export function toastAppearance(t, tone = 'info') {
+  const v = {
+    info: { bg: t.toast, fg: t.onToast, mark: t.onToast, glyph: 'info' },
+    success: { bg: t.toast, fg: t.onToast, mark: t.onToast, glyph: 'check' },
+    error: { bg: t.dangerSurface, fg: t.danger, mark: t.danger, glyph: 'alert' },
+  }[tone];
+  if (!v) throw new Error('Ton inconnu : ' + tone);
+  return v;
+}
+
+/** Tab bar item. */
+export function tabAppearance(t, on = false) {
+  return { pill: on ? t.accent : 'transparent', icon: on ? t.onAccent : t.muted, label: on ? t.ink : t.muted, labelWeight: on ? 700 : 400 };
+}
+
+/** Skeleton block colours (base + highlight). */
+export function skeletonAppearance(t) { return { base: t.sub, highlight: t.line }; }
