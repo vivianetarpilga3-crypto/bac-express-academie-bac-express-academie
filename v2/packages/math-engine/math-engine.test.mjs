@@ -55,3 +55,17 @@ assert.equal(equivalent('x2', '2x'), false); assert.equal(equivalent('3x2', '6x'
 assert.throws(() => parsePoly('2(x+1)3'), SyntaxError); assert.throws(() => parsePoly('(x+1)^600'), SyntaxError);
 assert.equal(Poly.str(parsePoly('x(x+1)')), 'x^2+x');
 console.log('ambiguous implicit products refused, exponent bounded');
+{ // review 2026-12-09 (security M1): pathological inputs fail fast, never freeze the UI
+  const { parsePoly } = await import('./poly.mjs');
+  const { readAnswer } = await import('./free-answer.mjs');
+  const evil = ['((x+3)^12)^12*((x+3)^12)^12*((x+3)^12)^12', '((7x+5/3)^12)^12*((7x+5/3)^12)^12', '(x+1)^12*(x+1)^12*(x+1)^12', '(99999999999x+77777777777)^12*(99999999999x+77777777777)^12*(99999999999x+77777777777)^12'];
+  for (const e of evil) {
+    const t = performance.now();
+    let threw = false; try { parsePoly(e, 'x'); } catch (err) { threw = true; }
+    try { readAnswer(e, { kind: 'polynomial' }); } catch {}
+    const ms = performance.now() - t;
+    if (!threw || ms > 50) throw new Error(`DoS guard failed for ${e} (${ms.toFixed(1)} ms, threw=${threw})`);
+  }
+  if (parsePoly('(x+1)^12', 'x').get(12) === undefined) throw new Error('legitimate power refused');
+  console.log('DoS guard: pathological expressions refused in < 50 ms');
+}

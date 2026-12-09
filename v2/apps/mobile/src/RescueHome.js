@@ -8,7 +8,7 @@ import StepsChecker from './reasoning/StepsChecker';
 import { specFromPrompt } from '../../../packages/math-engine/free-answer.mjs';
 import { Poly } from '../../../packages/math-engine/poly.mjs';
 import { physicsBlocker, nextPhysicsTransfer } from '../../../packages/learning-engine/physics-transfer.mjs';
-import { PHYSICS_TOPICS } from '../../../packages/physics-engine/generator.mjs';
+import { PHYSICS_TOPICS } from '../../../packages/physics-engine/topics.mjs';
 import { find } from '../../../packages/learning-engine/guided-rescue.mjs';
 import { lookup } from '../../../packages/learning-engine/chapter-lock.mjs';
 import { transferBlocker, nextTransfer, errorProfile } from '../../../packages/learning-engine/transfer.mjs';

@@ -5,3 +5,5 @@ export async function shareExport(name, json) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return { ok: true, how: 'download' };
 }
+/** Web downloads are owned by the browser: nothing is kept by the app. */
+export async function purgeExports() {}

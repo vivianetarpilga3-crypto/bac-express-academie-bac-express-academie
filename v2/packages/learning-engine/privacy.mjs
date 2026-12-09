@@ -23,7 +23,7 @@ const CATEGORIES = [
 
 /** What is stored, how much, since when. */
 export function dataInventory(state) {
-  const dates = [...(state.attempts || []).map(a => a.at), ...(state.events || []).map(e => e.at), ...(state.transfers || []).map(t => t.at)].filter(Number.isFinite);
+  const dates = [...(state.attempts || []), ...(state.events || []), ...(state.transfers || []), ...(state.physicsTransfers || []), ...(state.memory?.reviews || [])].map(x => x?.at).filter(Number.isFinite);
   const categories = CATEGORIES.map(([key, label, description, count]) => ({ key, label, description, count: count(state), bytes: bytes(state[key]) }))
     .filter(c => c.count > 0);
   return {
@@ -39,12 +39,14 @@ export function dataInventory(state) {
 export function learningAnalysis(state) {
   const by = {};
   for (const a of state.attempts || []) {
+    if (!a || typeof a !== 'object') continue;
     const r = (by[a.topic] ||= { topic: a.topic, answers: 0, correct: 0, autonomousCorrect: 0, assisted: 0, delayed: 0, delayedCorrect: 0, lastAt: null });
     r.answers++; if (a.correct) r.correct++; if (a.correct && a.autonomous) r.autonomousCorrect++; if (a.assisted) r.assisted++;
     if (a.phase === 'delayed') { r.delayed++; if (a.correct) r.delayedCorrect++; }
     r.lastAt = Math.max(r.lastAt ?? 0, a.at || 0) || null;
   }
-  for (const t of state.transfers || []) {
+  for (const t of [...(state.transfers || []), ...(state.physicsTransfers || [])]) {
+    if (!t || typeof t !== 'object') continue;
     const r = (by[t.topic] ||= { topic: t.topic, answers: 0, correct: 0, autonomousCorrect: 0, assisted: 0, delayed: 0, delayedCorrect: 0, lastAt: null });
     r.transfers = (r.transfers || 0) + 1; if (t.misconception) (r.misconceptions ||= {})[t.misconception] = (r.misconceptions[t.misconception] || 0) + 1;
     r.lastAt = Math.max(r.lastAt ?? 0, t.at || 0) || null;
@@ -53,8 +55,8 @@ export function learningAnalysis(state) {
     .sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0));
 }
 
-/** Portable JSON export. Photos are included unless includePhotos is false. */
-export function exportData(state, { now, includePhotos = true, appVersion = '0.12.0-infinity' } = {}) {
+/** Portable JSON export. Photos are opt-in (includePhotos: true). */
+export function exportData(state, { now, includePhotos = false, appVersion = '0.12.0-infinity' } = {}) {
   if (!Number.isFinite(now)) throw new Error('Date invalide');
   const data = JSON.parse(JSON.stringify(state));
   if (!includePhotos && data.coursePreview) {

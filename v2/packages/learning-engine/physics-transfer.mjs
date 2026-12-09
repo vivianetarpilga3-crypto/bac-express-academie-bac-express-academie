@@ -2,27 +2,12 @@
 // course first (an extended repair exists on the confirmed point), stop point, quiet
 // window before the delayed check, daily cap, item recomputed from its seed, and never
 // counted as a proof of mastery.
-import { scopedTopics, confirmContext } from './chapter-lock.mjs';
-import { generatePhysics, diagnosePhysics, PHYSICS_TOPICS } from '../physics-engine/generator.mjs';
-import { MAX_TRANSFERS_PER_DAY, MAX_TRANSFER_HISTORY, QUIET_BEFORE_REVIEW } from './transfer.mjs';
-const DAY = 86400000;
+import { physicsBlocker } from './physics-blocker.mjs';
+import { generatePhysics, diagnosePhysics } from '../physics-engine/generator.mjs';
+import { MAX_TRANSFER_HISTORY } from './transfer.mjs';
 const MAX_ANSWER = 80;
 
-export function physicsBlocker(state, topic, now) {
-  if (!PHYSICS_TOPICS.includes(topic)) return 'Pas d’exercice de transfert vérifié pour ce point.';
-  if (!state.lockedContext) return 'Confirme d’abord ton point d’arrêt.';
-  const c = confirmContext(state.lockedContext);
-  if (c.subject !== 'physics' || !scopedTopics(c).includes(topic)) return 'Ce point est au-delà de ton point d’arrêt.';
-  const r = state.extendedRepairs?.[topic];
-  if (!r) return 'Fais d’abord la séance guidée sur ce point : le transfert vient après le cours.';
-  if (Number.isFinite(r.dueAt) && r.state === 'review') {
-    if (now >= r.dueAt) return 'Ta vérification différée est prête : fais-la d’abord.';
-    if (r.dueAt - now < QUIET_BEFORE_REVIEW) return 'Ta vérification différée approche : laisse ta mémoire travailler.';
-  }
-  const today = (state.physicsTransfers || []).filter(t => t.topic === topic && now - t.at < DAY).length;
-  if (today >= MAX_TRANSFERS_PER_DAY) return 'Assez de transferts pour aujourd’hui sur ce point : reviens après un délai.';
-  return null;
-}
+export { physicsBlocker };
 
 export function nextPhysicsTransfer(state, topic, seed, now) {
   const b = physicsBlocker(state, topic, now);

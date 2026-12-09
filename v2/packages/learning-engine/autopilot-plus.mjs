@@ -6,7 +6,7 @@
 import { chapterAction } from './chapter-autopilot.mjs';
 import { lookup, scopedTopics } from './chapter-lock.mjs';
 import { transferBlocker } from './transfer.mjs';
-import { physicsBlocker } from './physics-transfer.mjs';
+import { physicsBlocker } from './physics-blocker.mjs';
 
 const DAY = 86400000;
 export const KINDS = ['course_required', 'resume', 'proof', 'repair', 'memory', 'transfer', 'study', 'wait'];

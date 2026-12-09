@@ -1,10 +1,10 @@
 // BAC EXPRESS — Laboratoire: shared building blocks for interactive objects.
 // Drag (PanResponder, window coordinates), responsive width, +/− steppers that are also
 // screen-reader "adjustable" controls, and the card frame with a live textual readout.
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Platform, Text, View } from 'react-native';
 import { Line, Text as SvgTextBase } from 'react-native-svg';
-import { Card, Eyebrow, Headline, Muted, Button, useTheme } from '../design/components';
+import { Card, Eyebrow, Headline, Muted, Button, useTheme, announce } from '../design/components';
 import { TYPE, TOUCH, SPACE, RADIUS } from '../design/tokens.mjs';
 
 /** Width of the container, measured on layout (defaults to a 360 pt phone minus margins). */
@@ -25,7 +25,8 @@ export function useDrag({ onStart, onMove, onEnd }) {
   const responder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: () => true,
-    onPanResponderTerminationRequest: () => false,
+    // Only a gesture that grabbed the handle keeps the touch; anything else lets the page scroll.
+    onPanResponderTerminationRequest: () => !active.current,
     onPanResponderGrant: e => {
       const { pageX, pageY } = e.nativeEvent;
       const start = () => { const p = local(pageX, pageY); active.current = cb.current.onStart ? cb.current.onStart(p) !== false : true; if (active.current) cb.current.onMove?.(p); };
@@ -60,6 +61,10 @@ export function StepControl({ label, valueText, onDec, onInc, decDisabled, incDi
 /** Card frame shared by every object: eyebrow, title, figure, live readout, controls. */
 export function LabFrame({ eyebrow, title, hint, readout, children, free }) {
   const { t } = useTheme();
+  // The reading is announced once the value settles (no burst of announcements while dragging).
+  const spoken = [].concat(readout || []).join('. ');
+  const first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } const h = setTimeout(() => announce(spoken), 600); return () => clearTimeout(h); }, [spoken]);
   return <Card style={{ gap: SPACE.m }}>
     <View style={{ gap: 2 }}>
       <Eyebrow color={free ? t.muted : t.violet}>{eyebrow}</Eyebrow>
@@ -67,7 +72,7 @@ export function LabFrame({ eyebrow, title, hint, readout, children, free }) {
       {hint ? <Muted>{hint}</Muted> : null}
     </View>
     {children}
-    {readout ? <View accessibilityLiveRegion="polite" style={{ backgroundColor: t.sub, borderRadius: RADIUS.s, padding: SPACE.m, gap: 2 }}>
+    {readout ? <View style={{ backgroundColor: t.sub, borderRadius: RADIUS.s, padding: SPACE.m, gap: 2 }}>
       {[].concat(readout).map((line, i) => <Text key={i} style={[i === 0 ? TYPE.mono : TYPE.small, { color: i === 0 ? t.ink : t.muted }]}>{line}</Text>)}
     </View> : null}
   </Card>;

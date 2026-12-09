@@ -15,7 +15,9 @@ export function proofQuiet(state, topic, now) {
 }
 
 export const MAX_REVIEW_HISTORY = 500;
-export const DEFAULT_SETTINGS = Object.freeze({ dailyLimit: 50, includeOtherChapters: false });
+export const DEFAULT_SETTINGS = Object.freeze({ dailyLimit: 50, includeOtherChapters: false, reminders: false });
+/** Data minimisation: at most this many cards are kept (new ones stop being added). */
+export const MAX_CARDS = 300;
 export const emptyMemory = () => ({ cards: {}, reviews: [], settings: { ...DEFAULT_SETTINGS } });
 
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -59,8 +61,10 @@ export function validateMemory(raw) {
   const settings = {
     dailyLimit: Number.isInteger(s.dailyLimit) && s.dailyLimit >= 1 && s.dailyLimit <= 500 ? s.dailyLimit : DEFAULT_SETTINGS.dailyLimit,
     includeOtherChapters: typeof s.includeOtherChapters === 'boolean' ? s.includeOtherChapters : DEFAULT_SETTINGS.includeOtherChapters,
+    // Reminders are opt-in and remembered: only the learner's « Activer » sets this to true.
+    reminders: typeof s.reminders === 'boolean' ? s.reminders : DEFAULT_SETTINGS.reminders,
   };
-  if (settings.dailyLimit !== s.dailyLimit || settings.includeOtherChapters !== s.includeOtherChapters) repaired.push('settings');
+  if (settings.dailyLimit !== s.dailyLimit || settings.includeOtherChapters !== s.includeOtherChapters || (s.reminders !== undefined && settings.reminders !== s.reminders)) repaired.push('settings');
   return { memory: { cards, reviews: reviews.slice(-MAX_REVIEW_HISTORY), settings }, repaired };
 }
 
@@ -80,7 +84,7 @@ export function syncCards(state, now) {
   if (!Number.isFinite(now)) throw new Error('Date invalide');
   const { memory, repaired } = validateMemory(state?.memory);
   let added = 0;
-  for (const c of deriveCards(state, now)) if (!memory.cards[c.id]) { memory.cards[c.id] = c; added++; }
+  for (const c of deriveCards(state, now)) if (!memory.cards[c.id] && Object.keys(memory.cards).length < MAX_CARDS) { memory.cards[c.id] = c; added++; }
   if (!added && !repaired.length && state.memory) return state;
   return { ...state, memory };
 }

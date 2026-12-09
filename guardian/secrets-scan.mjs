@@ -26,12 +26,14 @@ export const RULES = [
   { id: 'assigned-credential', re: /\b(?:EXPO_TOKEN|EAS_TOKEN|RENDER_API_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY|GH_TOKEN|GITHUB_TOKEN|NPM_TOKEN|[A-Z0-9_]*(?:SECRET|PASSWORD|PRIVATE_KEY|API_KEY|ACCESS_TOKEN))\s*[:=]\s*["']?([A-Za-z0-9_\-+/=.]{16,})/, value: 1 },
 ];
 // Values that are references or placeholders, not secrets.
-const PLACEHOLDER = /^(?:\$|process\.env|secrets\.|your|example|changeme|placeholder|dummy|fake|test|xxx|<)/i;
+// Whole-value placeholders only (a real secret starting with « test » is still reported).
+const PLACEHOLDER = /^(?:\$\{?[A-Z_]+\}?|process\.env\.[A-Z_]+|secrets\.[A-Z_]+|<[^>]+>|(?:your|example|changeme|placeholder|dummy|fake|test)[-_a-z]*|x{3,})$/i;
 const ENV_FILE = /^\.env(?:\..+)?$/;
 const ENV_TEMPLATE = /\.(?:example|sample|template|dist)$/;
 const MAX_BYTES = 2 * 1024 * 1024;
 
-export const redact = v => `${v.slice(0, 4)}… (${v.length} caractères)`;
+// Never echo any character of a candidate secret (CI logs are visible): length only.
+export const redact = v => `[masqué] (${v.length} caractères)`;
 
 /** Scan one text; returns [{ rule, line, preview }]. */
 export function scanText(text) {

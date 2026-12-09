@@ -61,9 +61,10 @@ export const Body = make('body', 'ink');
 export const Label = make('label', 'ink');
 export const Muted = make('small', 'muted');
 export const Mono = make('mono', 'muted');
-export function Eyebrow({ children, color, style }) {
+// A label, not a heading (review a5: 13 headings per screen made navigation by heading useless).
+export function Eyebrow({ children, color, style, header = false }) {
   const { t, type } = useTheme();
-  return <Text accessibilityRole="header" maxFontSizeMultiplier={TYPE.eyebrow.maxScale} style={[type('eyebrow'), { color: color || t.violet, textTransform: 'uppercase' }, style]}>{children}</Text>;
+  return <Text accessibilityRole={header ? 'header' : undefined} maxFontSizeMultiplier={TYPE.eyebrow.maxScale} style={[type('eyebrow'), { color: color || t.violet, textTransform: 'uppercase' }, style]}>{children}</Text>;
 }
 
 // ---------- signature (SVG) ----------

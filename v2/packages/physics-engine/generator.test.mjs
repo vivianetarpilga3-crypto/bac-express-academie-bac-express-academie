@@ -80,3 +80,6 @@ ok(!auditPhysics({ ...vel, explanation: 'Pas de résultat.' }).ok, 'auditor reje
 ok(auditPhysics({ ...vel, prompt: 'Énoncé inconnu.' }).recognised === false, 'auditor never guesses');
 ok(checkQuantity(formatQuantity(vel.expected.value, vel.expected.unit), vel.expected).ok, 'formatted key readable');
 console.log(`${n} physics generator assertions passed · ${PHYSICS_TOPICS.length} points × 200 seeds re-audited`);
+{ const { PHYSICS_TOPICS: light } = await import('./topics.mjs'); const { PHYSICS_TOPICS } = await import('./generator.mjs');
+  if (JSON.stringify(light) !== JSON.stringify(PHYSICS_TOPICS)) throw new Error('topics.mjs out of sync with generator builders');
+  console.log('physics topics list in sync with the generator'); }

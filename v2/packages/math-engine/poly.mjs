@@ -75,13 +75,23 @@ export const Poly = {
  * (3x², 2(x+1)), parentheses, integer powers, rational constants. Throws on anything
  * outside that grammar instead of guessing.
  */
-export const MAX_EXPONENT = 12, MAX_INPUT = 200, MAX_DEGREE = 144;
+// Work bounds (review 2026-12-09, DoS): bac-level answers stay far below them.
+export const MAX_EXPONENT = 12, MAX_INPUT = 200, MAX_DEGREE = 24, MAX_COEF_BITS = 256;
 export function parsePoly(text, v = 'x') {
   if (typeof text === 'string' && text.length > MAX_INPUT) throw new SyntaxError('Expression trop longue');
   const s = normalize(text);
   let i = 0;
   const peek = () => s[i];
   const fail = () => { throw new SyntaxError(`Expression non reconnue : ${text}`); };
+  const tooComplex = () => { throw new SyntaxError('Expression trop complexe pour être vérifiée : simplifie-la.'); };
+  // Every product is checked: cumulative degree and coefficient size stay bounded.
+  const bits = v => (v < 0n ? -v : v).toString(2).length;
+  const mul = (a, b) => {
+    if (Math.max(0, Poly.degree(a)) + Math.max(0, Poly.degree(b)) > MAX_DEGREE) tooComplex();
+    const r = Poly.mul(a, b);
+    for (const c of r.values()) if (bits(c.n) > MAX_COEF_BITS || bits(c.d) > MAX_COEF_BITS) tooComplex();
+    return r;
+  };
   function number() { const m = /^\d+(?:\.\d+)?/.exec(s.slice(i)); if (!m) fail(); i += m[0].length; return parseNumber(m[0]); }
   function power(base) {
     if (peek() !== '^') return base;
@@ -97,8 +107,8 @@ export function parsePoly(text, v = 'x') {
       const m = /^\d+/.exec(s.slice(i)); if (!m || Number(m[0]) > MAX_EXPONENT) fail(); i += m[0].length; k = Number(m[0]);
     }
     // Bound the work: nested powers such as ((x+1)^12)^12)^12 would explode.
-    if (Math.max(0, Poly.degree(base)) * k > MAX_DEGREE) fail();
-    let r = new Map([[0, rat(1)]]); for (let j = 0; j < k; j++) r = Poly.mul(r, base); return r;
+    if (Math.max(0, Poly.degree(base)) * k > MAX_DEGREE) tooComplex();
+    let r = new Map([[0, rat(1)]]); for (let j = 0; j < k; j++) r = mul(r, base); return r;
   }
   function atom() {
     const c = peek();
@@ -111,11 +121,11 @@ export function parsePoly(text, v = 'x') {
     let r = atom();
     for (;;) {
       const c = peek();
-      if (c === '*') { i++; r = Poly.mul(r, atom()); }
+      if (c === '*') { i++; r = mul(r, atom()); }
       else if (c === '/') { i++; const d = atom(); if (Poly.degree(d) !== 0) fail(); r = Poly.scale(r, R.div(rat(1), d.get(0))); }
       // Implicit product: '3x', '2(x+1)', 'x(x+1)'. A digit right after x or ')' ('x2', '(x+1)3')
       // is ambiguous (exponent or factor?) and is refused rather than guessed.
-      else if (c === '(' || c === v) r = Poly.mul(r, atom());
+      else if (c === '(' || c === v) r = mul(r, atom());
       else if (/\d/.test(c || '')) fail();
       else return r;
     }

@@ -19,7 +19,10 @@ export default function FreeAnswerInput({ expected, kind = 'polynomial', variabl
   const [text, setText] = useState('');
   const [sel, setSel] = useState({ start: 0, end: 0 });
   const [result, setResult] = useState(null);
-  const preview = text.trim() ? readAnswer(text, { kind, variable }) : null;
+  // Preview is debounced (no work and no screen-reader announcement on every keystroke).
+  const [settled, setSettled] = useState('');
+  React.useEffect(() => { const h = setTimeout(() => setSettled(text), 300); return () => clearTimeout(h); }, [text]);
+  const preview = React.useMemo(() => { try { return settled.trim() ? readAnswer(settled, { kind, variable }) : null; } catch { return null; } }, [settled, kind, variable]);
   const keys = QUICK_KEYS.map(k => (k[0] === 'x' ? [variable, variable, 'lettre ' + variable] : k));
 
   function insert(chunk) {
