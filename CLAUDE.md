@@ -6,10 +6,15 @@ conflit, les règles de sécurité et la philosophie pédagogique l'emportent.
 
 ## Faits vérifiés (audit du 2026-12-08)
 - Application mobile : `v2/apps/mobile` — Expo 54, React Native 0.81.5, React 19.1,
-  expo-sqlite (natif) / localStorage (web), ts-fsrs 5.4.1 (mode « shadow » uniquement).
+  expo-sqlite (natif) / localStorage (web), ts-fsrs 5.4.1 : cartes de mémorisation réelles
+  (`src/memory`, Phase II) ; le calcul « shadow » historique reste en parallèle.
 - Moteur pédagogique pur et testable sous Node : `v2/packages/learning-engine/*.mjs`,
   contrats IA : `v2/packages/contracts`, passerelle : `v2/services/ai`.
-- Moteur mathématique déterministe : `v2/packages/math-engine` (PROJECT INFINITY).
+- Moteurs déterministes : `v2/packages/math-engine` (calcul exact, réponse libre, raisonnement),
+  `physics-engine` (unités, transferts), `lab-engine` (objets du laboratoire), `studio`
+  (supports dérivés d'une source, avec provenance ; aucun fournisseur d'IA branché).
+- Web découpé (`React.lazy`) : budget 600 kB pour le premier rendu, 1 150 kB au total ;
+  natif 3,2 Mo (`guardian/bundle-budget.mjs`).
 - Design system Cognitive Luxury : `v2/apps/mobile/src/design`.
 - Base de PROJECT INFINITY : `f12b565` (`fix/mobile-0.11-multi-course-photos`), descendant
   direct de `ef80d69` (`fix/mobile-0.11-rescue-preview-privacy`) : elle contient tout le
