@@ -73,7 +73,18 @@ for (const t of topics) {
   ok(scope.every(id => plan.sessions.findIndex(s => s.topics.length === 1 && s.topics[0] === id && s.activity !== 'lesson') > plan.sessions.findIndex(s => s.activity === 'lesson' && s.topics[0] === id)), t.id + ': course before practice');
 }
 const pq = transform(createCatalogSource(ctx('power'), NOW), 'quiz', { context: ctx('power'), now: NOW, seed: 3 });
-ok(pq.content.generatedCount === 3 && pq.content.questions.length === 9, 'maths quiz: 6 catalogue items + 3 audited variants');
+ok(pq.content.generatedCount === 5 && pq.content.questions.length === 6, 'maths quiz: reference exercise + 5 audited variants');
+{ // review 2026-12-09 (C1): the delayed-proof pool is never exposed by Studio, in any support
+  const { proofPool } = await import('./transformers.mjs');
+  const { GENERATABLE } = await import('../math-engine/generator.mjs');
+  let checked = 0;
+  for (const t of CATALOG.filter(x => x.subject === 'maths')) {
+    const pool = proofPool(t.id); if (!pool.length) continue;
+    const all = JSON.stringify(transformAll(createCatalogSource(ctx(t.id), NOW), { context: ctx(t.id), now: NOW, until: '2027-01-15' }));
+    for (const p of pool) { ok(!all.includes(JSON.stringify(p).slice(1, -1)), 'proof item never in Studio: ' + p); checked++; }
+  }
+  ok(checked >= 20, 'proof pool checked on every maths point (' + checked + ')');
+}
 ok(misconceptionsFor('power').length === 2 && misconceptionsFor('velocity').length === 0, 'misconceptions read from the generator');
 // Philosophy: no automatic correction -> explicit unavailability, never a fake quiz
 const ph = transformAll(createCatalogSource(ctx('freedom'), NOW), { context: ctx('freedom'), now: NOW, until: UNTIL });

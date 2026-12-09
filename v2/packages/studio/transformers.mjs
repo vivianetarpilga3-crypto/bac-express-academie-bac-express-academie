@@ -17,7 +17,9 @@ const fail = m => { throw new Error(m); };
 
 // ---------- catalogue helpers ----------
 const entry = topic => lookup(topic) || fail('Notion absente du catalogue : ' + topic);
-const items = topic => find(topic)?.items ?? [];
+// The guided items (find(topic).items) are the pool the delayed proof of mastery draws from:
+// Studio must NEVER expose them, otherwise a memorised answer would count as autonomous proof.
+export const proofPool = topic => (find(topic)?.items ?? []).map(i => i.prompt);
 
 function audited(q, excluded) {
   const a = auditItem(q);
@@ -29,7 +31,6 @@ function audited(q, excluded) {
 export function catalogQuestions(topic, excluded = []) {
   const t = entry(topic), out = [];
   if (t.exercise.kind === 'original') out.push({ id: topic + '-ref', topic, prompt: t.exercise.prompt, choices: [...t.exercise.choices], correct: t.exercise.correct, explanation: t.exercise.feedback, origin: 'catalog' });
-  for (const i of items(topic)) out.push({ id: i.id, topic, prompt: i.prompt, choices: [...i.choices], correct: i.correct, explanation: i.explanation, origin: 'catalog' });
   return out.map(q => audited(q, excluded)).filter(Boolean);
 }
 
@@ -56,8 +57,9 @@ export function misconceptionsFor(topic) {
 }
 
 function example(topic) {
-  const t = entry(topic), first = items(topic)[0];
-  if (first) return { prompt: first.prompt, answer: first.choices[first.correct], explanation: first.explanation };
+  const t = entry(topic);
+  const g = GENERATABLE.includes(topic) ? generatedQuestions(topic, 7, 1, proofPool(topic))[0] : null;
+  if (g) return { prompt: g.prompt, answer: g.choices[g.correct], explanation: g.explanation };
   if (t.exercise.kind === 'original') return { prompt: t.exercise.prompt, answer: t.exercise.choices[t.exercise.correct], explanation: t.exercise.feedback };
   return null;
 }
@@ -90,13 +92,13 @@ const BUILD = {
     const cards = [{ id: topic + '-rule', front: 'Règle — ' + t.point, back: t.rule, origin: 'catalog' }, { id: topic + '-method', front: 'Méthode — ' + t.point, back: t.method, origin: 'catalog' }];
     if (t.exercise.kind === 'original') cards.push({ id: topic + '-ref', front: t.exercise.prompt, back: t.exercise.choices[t.exercise.correct] + ' — ' + t.exercise.feedback, origin: 'catalog' });
     else cards.push({ id: topic + '-ref', front: t.exercise.prompt, back: 'Points à vérifier : ' + t.exercise.checklist.join(' '), origin: 'catalog' });
-    for (const i of items(topic)) cards.push({ id: i.id, front: i.prompt, back: i.choices[i.correct] + ' — ' + i.explanation, origin: 'catalog' });
+    for (const g of generatedQuestions(topic, 11, 4, [...proofPool(topic), t.exercise.prompt].filter(Boolean))) cards.push({ id: g.id, front: g.prompt, back: g.choices[g.correct] + ' — ' + g.explanation, origin: 'generated' });
     return { content: { cards }, reviewNotes: [] };
   },
   quiz: (topic, scope, { seed }) => {
     const excluded = [], base = catalogQuestions(topic, excluded);
     if (!base.length) return { unavailable: 'Aucun item à correction automatique pour cette notion (exercice ouvert) : pas de quiz.' };
-    const gen = generatedQuestions(topic, seed, 3, base.map(q => q.prompt));
+    const gen = generatedQuestions(topic, seed, 5, [...proofPool(topic), ...base.map(q => q.prompt)]);
     const notes = base.some(q => !q.audit.recognised) ? ['Certaines questions du catalogue ne sont pas recalculables par l’auditeur : contenu relu du dépôt.'] : [];
     return { content: { questions: [...base, ...gen], generatedCount: gen.length, excluded }, reviewNotes: notes };
   },
@@ -109,9 +111,9 @@ const BUILD = {
   mock_exam: (topic, scope, { seed }) => {
     const sections = [];
     scope.forEach((id, k) => {
-      const base = catalogQuestions(id), gen = generatedQuestions(id, (seed + k * 7919) >>> 0, 1, base.map(q => q.prompt));
-      // Reference exercise + up to two guided items + one fresh audited variant per topic.
-      const questions = [...base.slice(0, 3), ...gen];
+      const base = catalogQuestions(id), gen = generatedQuestions(id, (seed + k * 7919) >>> 0, 2, [...proofPool(id), ...base.map(q => q.prompt)]);
+      // Reference exercise + two fresh audited variants per topic (never the proof pool).
+      const questions = [...base, ...gen];
       if (questions.length) sections.push({ topic: id, point: entry(id).point, points: questions.length, questions });
     });
     if (!sections.length) return { unavailable: 'Aucun item à correction automatique dans le périmètre verrouillé : pas d’examen blanc chronométré.' };

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { deriveCards } from './cards.mjs';
+import { deriveCards , FIRST_REVIEW_DELAY } from './cards.mjs';
 import { learner, T0, DAY } from './fixture.test-helper.mjs';
 import { find } from '../../../../packages/learning-engine/guided-rescue.mjs';
 import { MISCONCEPTIONS } from '../../../../packages/math-engine/generator.mjs';
@@ -24,7 +24,7 @@ const diag = cards.find(c => c.id === 'err:attempt:r-power:diagnostic'), q = fin
 ok(diag.front === q.prompt && diag.back.includes(q.choices[q.correct]) && diag.back.includes(q.explanation), 'attempt card = prompt + answer + explanation');
 const rule = cards.find(c => c.id === 'rule:power');
 ok(rule.kind === 'rule' && rule.front === 'Énonce la règle : ' + find('power').title && rule.back === find('power').rule, 'rule card');
-ok(cards.every(c => c.source && c.source.ref && c.createdAt === T0 + 5 && c.fsrs.due === T0 + 5 && c.suspended === false), 'shape');
+ok(cards.every(c => c.source && c.source.ref && c.createdAt === T0 + 5 && c.fsrs.due === T0 + 5 + FIRST_REVIEW_DELAY && c.suspended === false), 'shape');
 ok(cards.every(c => c.kind === (c.id.startsWith('rule:') ? 'rule' : 'error')), 'kinds');
 
 // Stable ids, no duplicates, deterministic.

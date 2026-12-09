@@ -31,7 +31,7 @@ export default function TitrationCurve({ free = false }) {
     `Équivalence : V_E = C_A·V_A / C_B = ${fmt(CA, 2)} × ${fmt(VA, 1)} / ${fmt(cb, 2)} = ${fmt(T.veq, 1)} mL, pH = 7,00 à 25 °C.`,
     vb < T.veq ? 'Avant l’équivalence : ions oxonium en excès, solution acide.' : vb > T.veq ? 'Après l’équivalence : ions hydroxyde en excès, solution basique.' : 'À l’équivalence : solution neutre (ions spectateurs).',
   ];
-  return <LabFrame free={free} eyebrow="Chimie · dosage" title="Dosage acide fort / base forte"
+  return <LabFrame free={free} eyebrow="Chimie · titrage" title="Titrage acide fort / base forte"
     hint={`Acide chlorhydrique ${fmt(CA, 2)} mol/L, ${fmt(VA, 1)} mL, dosé par la soude. Fais glisser le long de la courbe ou verse avec les boutons.`} readout={lines}>
     <Choice label="Concentration de la soude" value={cb} onChange={c => { setCb(c); setVb(Math.min(vb, 2 * CA * VA / c)); }} options={CBS} />
     <View onLayout={onLayout}>

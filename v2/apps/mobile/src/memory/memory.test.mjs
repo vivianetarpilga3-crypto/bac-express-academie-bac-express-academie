@@ -1,23 +1,28 @@
 import assert from 'node:assert/strict';
-import { syncCards, dueCards, reviewCard, suspendCard, nextReminderAt, dueCountAt, memoryStats, validateMemory, updateMemorySettings, MAX_REVIEW_HISTORY } from './memory.mjs';
+import { syncCards, proofQuiet, dueCards, reviewCard, suspendCard, nextReminderAt, dueCountAt, memoryStats, validateMemory, updateMemorySettings, MAX_REVIEW_HISTORY } from './memory.mjs';
 import { learner, ctxFor, T0, DAY } from './fixture.test-helper.mjs';
 import { initial } from '../../../../packages/learning-engine/guided-rescue.mjs';
+// Cards are first due one day after creation (spacing): the scenarios below are written
+// at review time, so they sync the cards as created one day earlier.
+const syncAt = (st, t) => syncCards(st, t - DAY);
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const json = x => JSON.parse(JSON.stringify(x));
-const raw = learner();
+// Scenarios below run after the delayed proofs (repairs consolidated): no quiet window.
+const calm = st => ({ ...st, repairs: Object.fromEntries(Object.entries(st.repairs || {}).map(([k, r]) => [k, { ...r, state: 'consolidated' }])) });
+const raw = calm(learner());
 const evidence = s => json({ attempts: s.attempts, repairs: s.repairs, transfers: s.transfers, events: s.events });
 const proof = evidence(raw);
 
 // Legacy state without memory works everywhere.
 ok(dueCards(raw, T0).length === 0 && memoryStats(raw, T0).total === 0 && nextReminderAt(raw, T0) === null, 'state without memory');
-const legacy = syncCards({ ...initial(), lockedContext: ctxFor('power') }, T0);
+const legacy = syncAt({ ...initial(), lockedContext: ctxFor('power') }, T0);
 ok(legacy.memory && Object.keys(legacy.memory.cards).length === 0, 'empty legacy state gets an empty memory');
 
 // Sync is idempotent.
-let s = syncCards(raw, T0);
+let s = syncAt(raw, T0);
 ok(Object.keys(s.memory.cards).length === 6, '6 cards');
-ok(syncCards(s, T0 + DAY) === s, 'second sync is a no-op (same object)');
-assert.deepEqual(syncCards(json(s), T0 + DAY), json(s)); n++;
+ok(syncAt(s, T0 + DAY) === s, 'second sync is a no-op (same object)');
+assert.deepEqual(syncAt(json(s), T0 + DAY), json(s)); n++;
 
 // Zero mixing: tangent (another chapter) is never offered by default.
 const due = dueCards(s, T0);
@@ -62,7 +67,7 @@ assert.throws(() => validateMemory({ cards: {}, reviews: {} }), /historique/); n
 const broken = json(s1.memory); broken.cards[id].fsrs.stability = 'x'; broken.reviews.push({ junk: true }); broken.settings.dailyLimit = 0;
 const fixed = validateMemory(broken);
 ok(!fixed.memory.cards[id] && fixed.memory.reviews.length === 1 && fixed.memory.settings.dailyLimit === 50 && fixed.repaired.length === 3, 'corrupt parts repaired: ' + fixed.repaired);
-const resynced = syncCards({ ...s1, memory: broken }, T0 + 10);
+const resynced = syncAt({ ...s1, memory: broken }, T0 + 10);
 ok(resynced.memory.cards[id] && resynced.memory.cards[id].fsrs.reps === 0, 'dropped card regenerated from its real source');
 ok(Object.keys(validateMemory({ cards: { a: { id: 'a', topic: 'freedom', kind: 'rule', front: 'x', back: 'y', source: { type: 'repair', ref: 'freedom', at: null }, createdAt: 1, fsrs: s1.memory.cards[id].fsrs, suspended: false } } }).memory.cards).length === 0, 'philosophy card rejected');
 
@@ -89,7 +94,7 @@ ok(big.memory.reviews.length === MAX_REVIEW_HISTORY && big.memory.reviews.at(-1)
 let sim = s, day = 0, total = 0, lapses = 0;
 for (day = 0; day < 30; day++) {
   const t = T0 + day * DAY;
-  sim = json(syncCards(sim, t)); // persisted between sessions
+  sim = json(syncAt(sim, t)); // persisted between sessions
   const end = t + 12 * 3600000; let cursor = t;
   for (let guard = 0; guard < 200; guard++) {
     const d = dueCards(sim, cursor);
@@ -109,4 +114,15 @@ ok(powerCards.every(c => c.fsrs.due > T0 + 29 * DAY), 'schedule pushed forward')
 ok(st.retentionEstimate > 0.5 && st.retentionEstimate <= 1, 'retention estimate ' + st.retentionEstimate.toFixed(3));
 const ordered = sim.memory.reviews.map(r => r.at); ok(ordered.every((a, i) => !i || a >= ordered[i - 1]), 'chronological log');
 assert.deepEqual(evidence(sim), proof); n++;
+{ // review 2026-12-09 (M1): spaced first review, quiet window before the delayed proof, rule card = studied
+  const live = learner(), r = live.repairs.power;
+  const fresh = syncCards(live, T0);
+  ok(dueCards(fresh, T0).length === 0, 'a new card is not due the same minute (no massed repetition)');
+  if (r?.state === 'review' && Number.isFinite(r.dueAt)) {
+    ok(proofQuiet(fresh, 'power', r.dueAt - 1), 'quiet window before the delayed proof');
+    ok(dueCards(fresh, r.dueAt - 1).every(c => c.topic !== 'power'), 'no card on a point whose proof is imminent');
+  }
+  const ruleId = Object.keys(s.memory.cards).find(id => id.startsWith('rule:power'));
+  if (ruleId) { const after = reviewCard(s, { cardId: ruleId, rating: 'good', operationId: 'rule-1', now: T0 }); ok(after.lastStudyAt?.power === T0, 'rule card review counts as studying'); }
+}
 console.log(n + ' memory engine assertions passed (' + total + ' simulated reviews over 30 days)');

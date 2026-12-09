@@ -32,5 +32,5 @@ export function titration({ analyte = 'acid', Ca, Va, Cb, Ke = KE_25 }) {
 export function describeTitration(t, Vb, analyte = 'acid') {
   const f = (v, d = 2) => v.toFixed(d).replace('.', ',');
   const where = Math.abs(Vb - t.veq) < 1e-9 ? 'à l’équivalence' : Vb < t.veq ? 'avant l’équivalence' : 'après l’équivalence';
-  return `Dosage d’${analyte === 'acid' ? 'un acide fort par une base forte' : 'une base forte par un acide fort'}. Volume versé ${f(Vb, 1)} mL, ${where}. pH = ${f(t.pH(Vb))}. Volume à l’équivalence ${f(t.veq, 1)} mL, pH 7 à 25 °C.`;
+  return `Titrage d’${analyte === 'acid' ? 'un acide fort par une base forte' : 'une base forte par un acide fort'}. Volume versé ${f(Vb, 1)} mL, ${where}. pH = ${f(t.pH(Vb))}. Volume à l’équivalence ${f(t.veq, 1)} mL, pH 7 à 25 °C.`;
 }

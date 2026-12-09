@@ -42,8 +42,13 @@ ok(a.kind === 'proof' && a.action.kind === 'review', 'delayed proof first when d
 // Resume first, but only inside the scope.
 const item = nextTransfer(s, 'power', 3, now);
 const r = setResume(s, { kind: 'transfer', topic: 'power', payload: { item }, now });
-a = nextBestAction(r, due + 1, { resume: getResume(r, now + 1000) });
-ok(a.kind === 'resume' && a.alternatives[0].kind === 'proof', 'resume first, proof next');
+a = nextBestAction(r, now + 1000, { resume: getResume(r, now + 1000) });
+ok(a.kind === 'resume', 'interrupted transfer resumed first when no proof is due');
+// review 2026-12-09 (M2): the delayed proof always wins; practice is never resumed right before/at it.
+ok(getResume(r, due + 1) === null && getResume(r, due - QUIET_BEFORE_REVIEW + 1) === null, 'no transfer resume when proof due or imminent');
+a = nextBestAction(r, due + 1, { resume: { topic: 'power' } });
+ok(a.kind === 'proof' && a.alternatives[0].kind === 'resume', 'proof first, even with a resume point');
+ok(getResume({ ...r, resume: { kind: 'transfer', topic: 'power', at: now, contextRevision: 1, payload: null } }, now + 5) === null, 'corrupted resume point → null, no crash');
 ok(nextBestAction(s, now, { resume: { topic: 'geo' } }).kind !== 'resume', 'out-of-scope resume ignored');
 // Studied recently and nothing due → wait, with explanation.
 const fresh = { ...s, lastStudyAt: { power: now }, transfers: [] };

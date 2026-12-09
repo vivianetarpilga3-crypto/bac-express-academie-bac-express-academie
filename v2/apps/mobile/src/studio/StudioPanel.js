@@ -5,6 +5,12 @@ import { Bento, BentoCell, Body, Button, Card, Chip, Eyebrow, Muted, Mono, Notic
 import { buildStudio, supportState, RESOURCE_TYPES } from '../../../../packages/studio/studio.mjs';
 import { STUDIO_LABELS, STATE_LABELS, PREREQUISITE_LABELS, provenanceLines, planHorizon } from './labels.mjs';
 
+// Recto first: the answer is shown only after the student has tried (pas de solution avant tentative).
+function FlashCard({ k }) {
+  const [shown, setShown] = useState(false);
+  return <Card><Body>{k.front}</Body>{shown ? <Muted>{k.back}</Muted> : <Button title="J’ai essayé : voir la réponse" onPress={() => setShown(true)} />}</Card>;
+}
+
 function Quiz({ questions }) {
   const [answers, setAnswers] = useState({});
   return <>{questions.map((q, k) => {
@@ -24,7 +30,7 @@ function Content({ r }) {
   const c = r.content;
   if (r.type === 'lesson') return <>{c.sections.map(s => <Card key={s.kind}><Eyebrow>{s.title}</Eyebrow><Body>{s.body}</Body>{s.items.map(x => <Muted key={x}>{'• ' + x}</Muted>)}</Card>)}</>;
   if (r.type === 'sheet') return <Card><Eyebrow>Essentiel</Eyebrow><Body>{c.essential}</Body><Eyebrow>Règle</Eyebrow><Body>{c.rule}</Body><Eyebrow>Méthode</Eyebrow><Body>{c.method}</Body>{c.checks.map(x => <Muted key={x}>{'☐ ' + x}</Muted>)}</Card>;
-  if (r.type === 'flashcards') return <>{c.cards.map(k => <Card key={k.id}><Body>{k.front}</Body><Muted>{k.back}</Muted></Card>)}</>;
+  if (r.type === 'flashcards') return <>{c.cards.map(k => <FlashCard key={k.id} k={k} />)}</>;
   if (r.type === 'quiz') return <Quiz questions={c.questions} />;
   if (r.type === 'exercise') return c.kind === 'original' ? <Quiz questions={[{ id: c.topic + '-exercise', prompt: c.prompt, choices: c.choices, correct: c.correct, explanation: c.feedback, origin: 'catalog' }]} />
     : <Card><Body>{c.prompt}</Body>{c.checklist.map(x => <Muted key={x}>{'☐ ' + x}</Muted>)}<Muted>{c.method}</Muted></Card>;
@@ -35,7 +41,7 @@ function Content({ r }) {
   return null;
 }
 
-export default function StudioPanel({ context, data, onSave }) {
+export default function StudioPanel({ context, data, onSave, onOpen }) {
   const now = useMemo(() => Date.now(), [context?.topic]);
   const [days, setDays] = useState(14);
   const [open, setOpen] = useState(null);
@@ -58,7 +64,7 @@ export default function StudioPanel({ context, data, onSave }) {
         <Body>{STATE_LABELS[st] + (st === 'unavailable' ? ' : ' + r.content.reason : '')}</Body>
         {st === 'unavailable' && r.content.requires.length > 0 && <Muted>{'Prérequis : ' + r.content.requires.map(x => PREREQUISITE_LABELS[x]).join(', ')}</Muted>}
         {stored[r.id] && <Muted>Enregistré</Muted>}
-        {st !== 'unavailable' && <Button title={open === type ? 'Fermer' : 'Ouvrir'} variant={open === type ? 'primary' : 'secondary'} onPress={() => setOpen(open === type ? null : type)} />}
+        {st !== 'unavailable' && <Button title={open === type ? 'Fermer' : 'Ouvrir'} variant={open === type ? 'primary' : 'secondary'} onPress={() => { if (open !== type) onOpen?.(type); setOpen(open === type ? null : type); }} />}
       </BentoCell>;
     })}</Bento>
     {current && <Card>

@@ -13,22 +13,23 @@ const BY_TOPIC = {
   variation: [{ id: 'variation', component: 'SignVariationTable', title: 'Tableau de variations', props: { mode: 'variation' } }],
   arith: [{ id: 'arith', component: 'SequencePlot', title: 'Suite arithmétique', props: { kind: 'arith' } }],
   geo: [{ id: 'geo', component: 'SequencePlot', title: 'Suite géométrique', props: { kind: 'geo' } }],
-  // Kinematics: the visible prefix of the chapter decides. Energy belongs to another chapter,
-  // so the projectile is shown without energy bars inside the course lock.
+  // Kinematics: the visible prefix of the chapter decides. The projectile (parabolic motion,
+  // second law in a uniform field) is beyond this chapter: never offered as course work
+  // (review 2026-12-09, M3); acceleration is explored as a vector quantity.
   position: [{ id: 'vectors', component: 'VectorPlayground', title: 'Vecteurs du plan', props: {} }],
   velocity: [{ id: 'vectors', component: 'VectorPlayground', title: 'Vecteurs du plan', props: {} }],
   uniform: [{ id: 'vectors', component: 'VectorPlayground', title: 'Vecteurs du plan', props: {} }],
-  acceleration: [{ id: 'projectile', component: 'ProjectileLab', title: 'Mouvement d’un projectile', props: { showEnergy: false } }],
-  uniform_accel: [{ id: 'projectile', component: 'ProjectileLab', title: 'Mouvement d’un projectile', props: { showEnergy: false } }],
+  acceleration: [{ id: 'vectors', component: 'VectorPlayground', title: 'Vecteurs du plan', props: {} }],
+  uniform_accel: [{ id: 'vectors', component: 'VectorPlayground', title: 'Vecteurs du plan', props: {} }],
 };
 
 /** Objects not yet tied to a stop point: discovery only, never counted as progress. */
 export const FREE_EXPLORE = [
-  { id: 'integral', component: 'IntegralArea', title: 'Aire et intégrale', props: {} },
-  { id: 'probability', component: 'ProbabilityTree', title: 'Arbre pondéré', props: {} },
-  { id: 'ode', component: 'OdeEuler', title: 'Équation y′ = ay + b', props: {} },
-  { id: 'titration', component: 'TitrationCurve', title: 'Dosage acide fort / base forte', props: {} },
-  { id: 'projectile-energy', component: 'ProjectileLab', title: 'Projectile et énergies', props: { showEnergy: true } },
+  { id: 'integral', subject: 'maths', component: 'IntegralArea', title: 'Aire et intégrale', props: {} },
+  { id: 'probability', subject: 'maths', component: 'ProbabilityTree', title: 'Arbre pondéré', props: {} },
+  { id: 'ode', subject: 'maths', component: 'OdeEuler', title: 'Équation y′ = ay + b', props: {} },
+  { id: 'titration', subject: 'physics', component: 'TitrationCurve', title: 'Titrage acide fort / base forte', props: {} },
+  { id: 'projectile-energy', subject: 'physics', component: 'ProjectileLab', title: 'Projectile et énergies', props: { showEnergy: true } },
 ].map(o => ({ ...o, free: true, counted: false }));
 
 export const FREE_LABEL = 'Hors de ton point d’arrêt : découverte, non comptée';
@@ -48,8 +49,13 @@ export function labObjectsFor(context) {
   return out;
 }
 
-/** Free exploration objects, excluding any already offered by the confirmed context. */
+/**
+ * Free exploration (shown only after the student explicitly asks): same subject as the
+ * confirmed context only — zero mixing — and nothing at all without a confirmed context.
+ */
 export function freeObjectsFor(context) {
-  const linked = new Set(context ? labObjectsFor(context).map(o => o.component + ':' + JSON.stringify(o.props)) : []);
-  return FREE_EXPLORE.filter(o => !linked.has(o.component + ':' + JSON.stringify(o.props)));
+  if (!context) return [];
+  const c = confirmContext(context);
+  const linked = new Set(labObjectsFor(c).map(o => o.component + ':' + JSON.stringify(o.props)));
+  return FREE_EXPLORE.filter(o => o.subject === c.subject && !linked.has(o.component + ':' + JSON.stringify(o.props)));
 }

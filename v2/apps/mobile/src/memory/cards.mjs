@@ -5,7 +5,8 @@ import { find } from '../../../../packages/learning-engine/guided-rescue.mjs';
 import { lookup } from '../../../../packages/learning-engine/chapter-lock.mjs';
 import { extendedItems } from '../../../../packages/learning-engine/extended-repair.mjs';
 import { MISCONCEPTIONS, generate } from '../../../../packages/math-engine/generator.mjs';
-import { newCard } from './scheduler.mjs';
+import { newCard, DAY } from './scheduler.mjs';
+export const FIRST_REVIEW_DELAY = DAY;
 
 /** Attempt phases that are unassisted measurements (practice/lesson rows are excluded). */
 export const ERROR_PHASES = ['diagnostic', 'check', 'delayed'];
@@ -88,7 +89,8 @@ export function deriveCards(state, now) {
     const key = c.topic + '\u0000' + c.front;
     if (ids.has(c.id) || fronts.has(key)) continue;
     ids.add(c.id); fronts.add(key);
-    out.push({ ...c, createdAt: now, fsrs: newCard(now), suspended: false });
+    // Spaced, not massed: a new card is first due the next day (review 2026-12-09, M1).
+    out.push({ ...c, createdAt: now, fsrs: newCard(now + FIRST_REVIEW_DELAY), suspended: false });
   }
   return out;
 }

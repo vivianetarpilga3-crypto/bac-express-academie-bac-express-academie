@@ -1,11 +1,12 @@
 // AutoPilot+ — one next best action, with the reason shown to the student.
 // Builds on chapterAction (Course Lock, delayed proofs) and adds resume, memory
 // reviews, transfer practice and course study, in a fixed pedagogical priority:
-//   resume > delayed proof > guided repair > memory cards > transfer > study > wait.
+//   delayed proof > resume > guided repair > memory cards > transfer > study > wait.
 // Pure and deterministic; external signals (due flashcards, resume point) are injected.
 import { chapterAction } from './chapter-autopilot.mjs';
 import { lookup, scopedTopics } from './chapter-lock.mjs';
 import { transferBlocker } from './transfer.mjs';
+import { physicsBlocker } from './physics-transfer.mjs';
 
 const DAY = 86400000;
 export const KINDS = ['course_required', 'resume', 'proof', 'repair', 'memory', 'transfer', 'study', 'wait'];
@@ -25,20 +26,20 @@ export function nextBestAction(state, now, { stressZero = false, dueCards = 0, r
   const topic = base.topic, point = lookup(topic)?.point || topic;
   const candidates = [];
 
-  if (resume && resume.topic && scopedTopics(state.lockedContext).includes(resume.topic)) {
-    candidates.push({ kind: 'resume', topic: resume.topic, minutes: 3, reason: 'Tu t’es arrêté en cours de route : on reprend exactement à la même étape.', resume });
-  }
   if (['review', 'extended_review'].includes(base.kind)) {
     candidates.push({ kind: 'proof', topic, minutes: 3, action: base, reason: `Ta vérification différée sur « ${point} » est prête : c’est elle qui prouve que tu as retenu, sans aide.` });
+  }
+  if (resume && resume.topic && scopedTopics(state.lockedContext).includes(resume.topic)) {
+    candidates.push({ kind: 'resume', topic: resume.topic, minutes: 3, reason: 'Tu t’es arrêté en cours de route : on reprend exactement à la même étape.', resume });
   }
   if (['rescue', 'extended_rescue'].includes(base.kind)) {
     candidates.push({ kind: 'repair', topic, minutes: stressZero ? 5 : 10, action: base, reason: `Séance guidée sur « ${point} » : diagnostic, règle, exercice, puis une variante.` });
   }
   if (dueCards > 0) {
     const n = stressZero ? Math.min(dueCards, 5) : dueCards;
-    candidates.push({ kind: 'memory', topic, minutes: Math.max(2, Math.ceil(n * 0.5)), cards: n, reason: `${n} carte${n > 1 ? 's' : ''} tirée${n > 1 ? 's' : ''} de tes erreurs arrive${n > 1 ? 'nt' : ''} à échéance : les revoir maintenant consolide la mémoire.` });
+    candidates.push({ kind: 'memory', topic, minutes: Math.max(2, Math.ceil(n * 0.5)), cards: n, reason: `${n} carte${n > 1 ? 's' : ''} de mémorisation (erreurs et règles de ton point) arrive${n > 1 ? 'nt' : ''} à échéance : les revoir maintenant consolide la mémoire.` });
   }
-  if (!stressZero && base.subject === 'maths' && transferBlocker(state, topic, now) === null) {
+  if (!stressZero && ((base.subject === 'maths' && transferBlocker(state, topic, now) === null) || (base.subject === 'physics' && physicsBlocker(state, topic, now) === null))) {
     candidates.push({ kind: 'transfer', topic, minutes: 5, reason: `Une variante inédite sur « ${point} » pour vérifier que la méthode tient hors de l’exemple.` });
   }
   const lastStudy = state.lastStudyAt?.[topic];

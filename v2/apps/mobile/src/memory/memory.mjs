@@ -6,6 +6,13 @@
 import { scopedTopics, lookup } from '../../../../packages/learning-engine/chapter-lock.mjs';
 import { isValidCard, isDue, rate, retrievability, RATINGS, DAY } from './scheduler.mjs';
 import { deriveCards } from './cards.mjs';
+import { QUIET_BEFORE_REVIEW } from '../../../../packages/learning-engine/transfer.mjs';
+
+/** True when a delayed proof on this topic is due or close: cards on it wait (no last-minute cramming). */
+export function proofQuiet(state, topic, now) {
+  const r = state?.repairs?.[topic] || state?.extendedRepairs?.[topic];
+  return !!r && r.state === 'review' && Number.isFinite(r.dueAt) && now >= r.dueAt - QUIET_BEFORE_REVIEW;
+}
 
 export const MAX_REVIEW_HISTORY = 500;
 export const DEFAULT_SETTINGS = Object.freeze({ dailyLimit: 50, includeOtherChapters: false });
@@ -85,7 +92,7 @@ export function dueCards(state, now, { limit } = {}) {
   const left = Math.max(0, memory.settings.dailyLimit - reviewedSince(memory, now).length);
   const cap = Math.min(left, Number.isInteger(limit) && limit >= 0 ? limit : Infinity);
   return Object.values(memory.cards)
-    .filter(c => !c.suspended && inScope(scope, c.topic) && isDue(c.fsrs, now))
+    .filter(c => !c.suspended && inScope(scope, c.topic) && isDue(c.fsrs, now) && !proofQuiet(state, c.topic, now))
     .sort((a, b) => a.fsrs.due - b.fsrs.due || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     .slice(0, cap);
 }
@@ -100,12 +107,15 @@ export function reviewCard(state, { cardId, rating, operationId, now } = {}) {
   if (card.suspended) throw new Error('Carte suspendue');
   if (!inScope(reviewScope(state, memory), card.topic)) throw new Error('Carte hors de ton point d’arrêt confirmé');
   if (!isDue(card.fsrs, now)) throw new Error('Carte pas encore à revoir');
+  if (proofQuiet(state, card.topic, now)) throw new Error('Ta vérification différée approche : cette carte attendra qu’elle soit faite.');
   if (reviewedSince(memory, now).length >= memory.settings.dailyLimit) throw new Error('Limite quotidienne atteinte');
   const before = retrievability(card.fsrs, now);
   const { card: fsrs } = rate(card.fsrs, rating, now);
   memory.cards[cardId] = { ...card, fsrs };
   memory.reviews = [...memory.reviews, { operationId, cardId, topic: card.topic, rating, at: now, due: fsrs.due, r: before }].slice(-MAX_REVIEW_HISTORY);
-  return { ...state, ...bump(state), memory };
+  // A rule card shows the rule: like rereading the course, it makes the next delayed check « aidée ».
+  const studied = cardId.startsWith('rule:') ? { lastStudyAt: { ...state.lastStudyAt, [card.topic]: now } } : {};
+  return { ...state, ...bump(state), ...studied, memory };
 }
 
 export function suspendCard(state, { cardId, suspended = true } = {}) {

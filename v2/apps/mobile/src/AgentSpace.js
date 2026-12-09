@@ -10,6 +10,8 @@ import { withStudio, saveResource, addSource, createCatalogSource } from '../../
 const dateLabel = t => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(t));
 export default function AgentSpace({ data, onCommit, initial = 'studio' }) {
   // Provenance: the catalogue source is stored with each saved support (validated on write).
+  // Opening a support counts as studying: the next delayed check within 24 h is classed « aidée ».
+  const markStudied = () => ctx && onCommit(s => ({ ...s, version: s.version + 1, lastStudyAt: { ...s.lastStudyAt, [ctx.topic]: Date.now() } }));
   const onSaveResource = async resource => !!(await onCommit(s => ({ ...withStudio(s, st => saveResource(addSource(st, createCatalogSource(s.lockedContext, Date.now())), resource)), version: s.version + 1 })));
   const { t } = useTheme();
   const [view, setView] = useState(initial);
@@ -19,7 +21,7 @@ export default function AgentSpace({ data, onCommit, initial = 'studio' }) {
     <Eyebrow>{ctx ? 'Agent · ' + ctx.point : 'Agent'}</Eyebrow>
     <Title>{view === 'studio' ? 'Ton cours, sous toutes ses formes.' : view === 'lab' ? 'Manipuler pour comprendre.' : 'Ce qui a été fait.'}</Title>
     <SegmentedControl accessibilityLabel="Section de l’agent" value={view} onChange={setView} options={[['studio', 'Studio'], ['lab', 'Laboratoire'], ['journal', 'Journal']]} />
-    {view === 'studio' && <StudioPanel context={ctx} data={data} onSave={onSaveResource} />}
+    {view === 'studio' && <StudioPanel context={ctx} data={data} onSave={onSaveResource} onOpen={markStudied} />}
     {view === 'lab' && <LabShelf context={ctx} />}
     {view === 'journal' && (events.length === 0
       ? <Card><EmptyState compact title="Aucune action enregistrée." body="Chaque séance terminée et chaque vérification différée apparaîtront ici, datées." /></Card>

@@ -15,9 +15,9 @@ eq(labObjectsFor(make('image'))[0].props.mode, 'image');
 // Course lock in kinematics: visible prefix only, no duplicates, energy hidden
 eq(comps('reference'), []);
 eq(comps('position'), ['VectorPlayground']); eq(comps('velocity'), ['VectorPlayground']);
-eq(comps('acceleration'), ['VectorPlayground', 'ProjectileLab']); eq(comps('uniform_accel'), ['VectorPlayground', 'ProjectileLab']);
+eq(comps('acceleration'), ['VectorPlayground']); eq(comps('uniform_accel'), ['VectorPlayground']); // projectile is beyond the chapter (review M3)
 ok(labObjectsFor(make('uniform_accel')).every(o => o.chapter === 'kinematics' && o.counted && !o.free));
-eq(labObjectsFor(make('acceleration')).find(o => o.component === 'ProjectileLab').props.showEnergy, false);
+ok(CATALOG.every(t => !comps(t.id).includes('ProjectileLab')), 'projectile never offered as course work');
 // zero mixing: a maths stop point never brings another maths chapter's object
 for (const t of CATALOG) {
   const objs = labObjectsFor(make(t.id));
@@ -30,6 +30,8 @@ assert.throws(() => labObjectsFor({ ...make('tangent'), chapter: 'suites' })); n
 assert.throws(() => labObjectsFor({ ...make('tangent'), point: 'autre' })); n++;
 // free exploration: flagged, uncounted, the energy projectile stays free
 ok(FREE_EXPLORE.every(o => o.free && o.counted === false)); ok(/non comptée/.test(FREE_LABEL));
-eq(freeObjectsFor(null).map(o => o.id), ['integral', 'probability', 'ode', 'titration', 'projectile-energy']);
-eq(freeObjectsFor(make('uniform_accel')).length, 5);
+eq(freeObjectsFor(null), [], 'no exploration without a confirmed context');
+eq(freeObjectsFor(make('uniform_accel')).map(o => o.id), ['titration', 'projectile-energy'], 'physics context: physics objects only');
+eq(freeObjectsFor(make('power')).map(o => o.id), ['integral', 'probability', 'ode'], 'maths context: maths objects only');
+eq(freeObjectsFor(make('freedom')), [], 'philosophy: nothing');
 console.log(`shelf: ${n} assertions`);

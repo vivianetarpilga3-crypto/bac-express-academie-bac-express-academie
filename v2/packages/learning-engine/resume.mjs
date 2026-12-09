@@ -4,6 +4,7 @@
 // confirmed course changed since (contextRevision), so nothing resumes "elsewhere".
 import { scopedTopics } from './chapter-lock.mjs';
 import { auditItem } from '../math-engine/audit.mjs';
+import { transferBlocker } from './transfer.mjs';
 
 export const RESUME_TTL = 48 * 3600000;
 export const RESUME_KINDS = ['transfer', 'review', 'memory'];
@@ -22,13 +23,21 @@ export function setResume(state, { kind, topic, payload = {}, now }) {
 
 /** The valid resume point, or null (stale / other course / out of scope / malformed). */
 export function getResume(state, now) {
-  const r = state.resume;
-  if (!r || !RESUME_KINDS.includes(r.kind) || !Number.isFinite(r.at)) return null;
-  if (now - r.at > RESUME_TTL || now < r.at) return null;
-  if ((state.contextRevision || 0) !== r.contextRevision) return null;
-  if (!state.lockedContext || !scopedTopics(state.lockedContext).includes(r.topic)) return null;
-  if (r.kind === 'transfer') { const a = auditItem(r.payload?.item || {}); if (!a.recognised || !a.ok) return null; }
-  return r;
+  try {
+    const r = state.resume;
+    if (!r || typeof r !== 'object' || !RESUME_KINDS.includes(r.kind) || !Number.isFinite(r.at)) return null;
+    if (now - r.at > RESUME_TTL || now < r.at) return null;
+    if ((state.contextRevision || 0) !== r.contextRevision) return null;
+    if (!state.lockedContext || !scopedTopics(state.lockedContext).includes(r.topic)) return null;
+    if (r.kind === 'transfer') {
+      const item = r.payload?.item;
+      if (!item || typeof item.prompt !== 'string') return null;
+      const a = auditItem(item); if (!a.recognised || !a.ok) return null;
+      // Never bring back practice that is no longer allowed (proof due, quiet window, cap).
+      if (transferBlocker(state, r.topic, now) !== null) return null;
+    }
+    return r;
+  } catch { return null; } // a corrupted resume point must never break the app
 }
 
 export function clearResume(state) {
