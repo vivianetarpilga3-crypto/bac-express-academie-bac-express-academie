@@ -1,9 +1,9 @@
-import React,{useState,useRef} from 'react';
+import React,{useState,useRef,useEffect,Suspense,lazy} from 'react';
 import {View,Image,Linking,Platform} from 'react-native';
 import {Eyebrow,Title,Headline,Body,Muted,Card,Button,Notice,Surface,SegmentedControl,Field,ProofGrid,Label,Mono,useTheme} from './design/components';
 import {PAPER} from './design/tokens.mjs';
-import * as ImagePicker from 'expo-image-picker';
-import ExamMedia from './ExamMedia';
+// Loaded on demand (web first-render budget): exam media in practice, the picker on capture.
+const ExamMedia=lazy(()=>import('./ExamMedia'));
 import LearningLoop from './LearningLoop';
 import {previewFromAsset,validatePreviews,MAX_COURSE_PHOTOS,MAX_COURSE_PREVIEW_CHARS} from '../../../packages/learning-engine/rescue-draft.mjs';
 import ReasoningReplay from './ReasoningReplay';
@@ -33,7 +33,7 @@ async function localCoursePage(asset,budget){
  }finally{if(revoke)globalThis.URL.revokeObjectURL(revoke)}
 }
 
-export default function ChapterWorkspace({context,courseImages,onConfirm,onMathRepair,onReview,onStudy,recommendation,onAutoPilot,nextAction=null,repairState,revision=0,attempts=[],stressZero,onStressZero,c,styles,busy,disabled}){
+export default function ChapterWorkspace({context,courseImages,onConfirm,onMathRepair,onReview,onStudy,recommendation,onAutoPilot,nextAction=null,studyRequest=0,repairState,revision=0,attempts=[],stressZero,onStressZero,c,styles,busy,disabled}){
  const [editing,setEditing]=useState(!context),[subject,setSubject]=useState(null),[chapter,setChapter]=useState(null),[source,setSource]=useState("selection"),[photo,setPhoto]=useState(null),[excerpt,setExcerpt]=useState(""),[mode,setMode]=useState(null),[tone,setTone]=useState("neutral"),[assistant,setAssistant]=useState(false),[reply,setReply]=useState(""),[result,setResult]=useState(null),[writing,setWriting]=useState(""),[method,setMethod]=useState("dissertation"),[marked,setMarked]=useState([]),[copy,setCopy]=useState(null),[errorNote,setErrorNote]=useState(""),[notice,setNotice]=useState(""),[picking,setPicking]=useState(false);
  const gate=useRef(false);const [showOther,setShowOther]=useState(false),[showCourse,setShowCourse]=useState(false);
  const {t:theme}=useTheme();
@@ -49,6 +49,7 @@ export default function ChapterWorkspace({context,courseImages,onConfirm,onMathR
  async function pick(camera,isCopy=false){
   if(gate.current)return;gate.current=true;setPicking(true);setNotice("");
   try{
+   const ImagePicker=await import('expo-image-picker');
    if(camera&&Platform.OS!=="web"){const p=await ImagePicker.requestCameraPermissionsAsync();if(!p.granted){setNotice("Caméra refusée : tu peux importer une image ou saisir un extrait.");return}}
    const multi=!camera&&!isCopy;
    const options={mediaTypes:["images"],quality:isCopy?0.7:0.45,exif:false,base64:!isCopy,...(multi?{allowsMultipleSelection:true,selectionLimit:MAX_COURSE_PHOTOS,orderedSelection:true}: {})};
@@ -71,6 +72,10 @@ export default function ChapterWorkspace({context,courseImages,onConfirm,onMathR
   try{const x=confirmContext({topic:t.id,subject,chapter,point:t.point,session:2027,confirmed:true,method:source});const ok=await onConfirm(x,source==='photo_manual'?photo:null);if(ok){setEditing(false);clearMode();setPhoto(null);setExcerpt("");setShowCourse(false);setNotice("")}}catch(e){setNotice(e.message)}finally{gate.current=false}
  }
  async function chooseMode(m){if(gate.current)return;gate.current=true;try{if(await onStudy(context.topic)){clearMode();setMode(m)}}finally{gate.current=false}}
+ // AutoPilot "Relire l’essentiel" opens the same course view as the « Comprendre » path.
+ // Only a new request opens it: a remount (back from cards, theme switch) must not.
+ const handledStudy=useRef(studyRequest);
+ useEffect(()=>{if(studyRequest!==handledStudy.current&&context){handledStudy.current=studyRequest;chooseMode('understand')}},[studyRequest]);
  const t=context&&lookup(context.topic);
  const p=t&&mode?lockedPlan(context,mode):null;const visual=t&&mode==='practice'&&mediaFor(context,'practice').length>0;
  const preview=uri=><Image source={{uri}} style={{width:"100%",height:190,borderRadius:12}} resizeMode="contain" accessibilityLabel="Aperçu local du document"/>;
@@ -103,7 +108,7 @@ export default function ChapterWorkspace({context,courseImages,onConfirm,onMathR
  {mode==="memorize"&&<>{heading(isPhilo?"Notions à maîtriser":"Règle à maîtriser")}{scopedTopics(context).map(id=>{const plan=lockedSubplan(context,id,"memorize");return <View key={id} style={{gap:6}}>{label(lookup(id).point)}{text(plan.rule)}{text(plan.method)}</View>})}{muted("Les démonstrations non disponibles ne sont pas inventées.")}</>}
  {mode==="repair"&&<>{heading("Repérer le blocage")}<ReasoningReplay key={"steps:"+context.topic} context={context} c={c} styles={styles} busy={busy||disabled}/><LearningLoop key={context.topic} context={context} attempts={attempts} c={c} styles={styles} busy={busy} onStudy={onStudy}/>{copy&&preview(copy)}{button("Photographier ma copie",()=>pick(true,true))}{button("Importer ma copie",()=>pick(false,true))}{input(errorNote,setErrorNote,"Quelle étape ou remarque du professeur te bloque ?")}{muted("La copie n’est pas analysée automatiquement. La difficulté reste celle que tu as déclarée ; aucune note ou erreur n’est inventée.")}{text(p.method)}{p.repair==="guided_math"?(repairState?<>{muted(reviewMessage)}{repairState.state==="review"&&button("Vérifier si la révision est prête",onReview,true)}</>:button("Lancer la réparation guidée",()=>onMathRepair(t.id),true,!errorNote.trim())):(repairState?<>{muted(reviewMessage)}{repairState.state==="review"&&button("Vérifier si la révision est prête",onReview,true)}</>:button("Lancer la réparation guidée",()=>onAutoPilot(recommendation),true,!errorNote.trim()))}</>}
  {mode==="practice"&&<>
- <ExamMedia key={context.topic} context={context} c={c} styles={styles} busy={busy}/>
+ <Suspense fallback={null}><ExamMedia key={context.topic} context={context} c={c} styles={styles} busy={busy}/></Suspense>
  {!visual&&(p.exercise.kind==="original"?<><Headline accessibilityRole="header" style={{fontSize:20,lineHeight:27}}>{p.exercise.prompt}</Headline>{p.exercise.choices.map((v,i)=>button(v,()=>setResult(gradePractice(context,mode,i)),false,!!result,"choice"+i))}{result&&<>{heading(result.correct?"Bien joué.":"On reprend.")}{tone==="fun"&&!result.correct&&muted("Le piège a fait son petit show. On reprend calmement.")}{text(result.feedback)}{muted("Exercice original, résultat non compté comme preuve de maîtrise.")}{button("Revoir la règle",()=>{setMode("memorize");setResult(null)})}</>}</>:<>
  {label("ENTRAÎNEMENT RÉDIGÉ · AUTOÉVALUATION")}<SegmentedControl accessibilityLabel="Type d’entraînement rédigé" value={method} disabled={off(false)} options={[["dissertation","Dissertation"],["explication","Explication de texte"]]} onChange={m=>{setMethod(m);setWriting("");setMarked([])}}/>
  {text(method==="dissertation"?p.exercise.prompt:(p.exercise.explanationPrompt||"Choisis un passage du chapitre confirmé. Explique son problème, sa thèse et les étapes de son argumentation."))}{input(writing,setWriting,"Rédige ton raisonnement ici")}{checklist.map((x,i)=>button((marked.includes(i)?"✓ ":"")+x,()=>setMarked(old=>old.includes(i)?old.filter(n=>n!==i):[...old,i]),marked.includes(i),false,"check"+i))}{muted("Vérification personnelle, sans note IA ni enregistrement du texte.")}</>)}

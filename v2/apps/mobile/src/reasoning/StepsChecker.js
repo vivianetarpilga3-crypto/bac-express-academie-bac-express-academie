@@ -39,8 +39,8 @@ export default function StepsChecker({ task, given, expected = null, onChecked, 
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <TextInput value={line} onChangeText={v => edit(i, v)} placeholder={i === 0 ? PLACEHOLDER[task] : '= …'} placeholderTextColor={t.muted}
             accessibilityLabel={'Étape ' + (i + 1) + (s ? ', ' + word : '')} autoCapitalize="none" autoCorrect={false} spellCheck={false} maxLength={200}
-            style={{ flex: 1, color: t.ink, backgroundColor: t.sub, borderColor: color, borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 48, fontSize: 16 }} />
-          <Button title="−" accessibilityLabel={'Supprimer l’étape ' + (i + 1)} onPress={() => remove(i)} style={{ minWidth: 48 }} />
+            style={{ flex: 1, minWidth: 0, color: t.ink, backgroundColor: t.sub, borderColor: color, borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 48, fontSize: 16 }} />
+          <Button title="−" accessibilityLabel={'Supprimer l’étape ' + (i + 1)} onPress={() => remove(i)} style={{ minWidth: 48, flexShrink: 0 }} />
         </View>
         {s && <Body color={s.status === 'ok' ? t.success : t.danger} accessibilityLabel={word + '. ' + s.message}>{icon + ' ' + word + ' — ' + s.message}</Body>}
       </View>;

@@ -33,3 +33,12 @@ ok(typeof diagnose(it, wrong).repair === 'string', 'wrong choice returns a remed
 assert.throws(() => diagnose(it, 5), RangeError); n++;
 assert.throws(() => generate('philosophy', 1)); n++;
 console.log(`${n} generator assertions passed · ${GENERATABLE.length} topics × 200 seeds audited`);
+
+// The light catalogue used by the app's first render stays in sync with the builders.
+{
+  const { GENERATABLE_TOPICS, MISCONCEPTIONS: M2 } = await import('./misconceptions.mjs');
+  const { GENERATABLE, MISCONCEPTIONS: M1 } = await import('./generator.mjs');
+  assert.deepEqual([...GENERATABLE_TOPICS].sort(), [...GENERATABLE].sort());
+  assert.equal(M1, M2);
+  console.log('misconceptions catalogue in sync');
+}

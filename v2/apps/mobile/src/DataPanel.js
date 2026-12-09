@@ -1,8 +1,7 @@
 // Progression → « Mes données » : memory stats, reminders, inventory, analysis, export, erase.
 import React, { useMemo, useState } from 'react';
-import { View, Pressable } from 'react-native';
+import { View, Pressable, Platform } from 'react-native';
 import { Card, Eyebrow, Headline, Body, Muted, Mono, Button, Notice, Meter } from './design/components';
-import { memoryStats } from './memory/memory.mjs';
 import { requestReminderPermission, scheduleReviewReminder, cancelReminder } from './memory/reminders.js';
 import { dataInventory, learningAnalysis, exportData, exportFileName } from '../../../packages/learning-engine/privacy.mjs';
 import { shareExport } from './data/exportFile';
@@ -10,11 +9,12 @@ import { shareExport } from './data/exportFile';
 const kB = b => (b / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' ko';
 const day = t => (t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 
-export default function DataPanel({ data, onSettings, onErase, busy }) {
+// `M` is the memory module loaded by App (null until loaded: stats hidden meanwhile).
+export default function DataPanel({ M = null, data, onSettings, onErase, busy }) {
   const now = Date.now();
   const [msg, setMsg] = useState(null);
   const [photos, setPhotos] = useState(false);
-  const stats = useMemo(() => { try { return { ...memoryStats(data, now), reminders: data.memory?.settings?.reminders === true }; } catch { return null; } }, [data]);
+  const stats = useMemo(() => { try { if (!M) return null; return { ...M.memoryStats(data, now), reminders: data.memory?.settings?.reminders === true }; } catch { return null; } }, [data, M]);
   const inv = useMemo(() => dataInventory(data), [data]);
   const analysis = useMemo(() => learningAnalysis(data), [data]);
   async function doExport() {
@@ -36,12 +36,12 @@ export default function DataPanel({ data, onSettings, onErase, busy }) {
     {stats && <Card variant="bento">
       <Eyebrow>Mémoire · FSRS</Eyebrow>
       <Headline>{stats.total ? stats.total + ' carte' + (stats.total > 1 ? 's' : '') + ' issues de tes erreurs' : 'Aucune carte pour l’instant'}</Headline>
-      <Muted>{stats.total ? `${stats.due} à revoir · ${stats.reviewedToday} révisée(s) sur 24 h` + (stats.retentionEstimate != null ? ` · rétention estimée ${Math.round(stats.retentionEstimate * 100)} %` : '') : 'Chaque erreur réelle et chaque point réparé créent une carte, révisée au bon moment.'}</Muted>
+      <Muted>{stats.total ? `${stats.due} à revoir maintenant` + (stats.backlog > stats.due ? ` (${stats.backlog - stats.due} en attente : limite du jour ou vérification proche)` : '') + ` · ${stats.reviewedToday} révisée(s) sur 24 h` + (stats.retentionEstimate != null ? ` · rétention estimée ${Math.round(stats.retentionEstimate * 100)} % sur ${stats.retentionSample} cartes` : stats.retentionSample > 0 ? ' · rétention estimée après 5 cartes révisées' : '') : 'Chaque erreur réelle et chaque point réparé créent une carte, révisée au bon moment.'}</Muted>
       {stats.total > 0 && stats.retentionEstimate != null && <Meter value={Math.round(stats.retentionEstimate * 100)} max={100} label="Rétention estimée par FSRS (modèle, pas une note)" />}
-      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+      {Platform.OS === 'web' ? <Muted>Les rappels de révision existent dans l’application iPhone ou Android, pas dans le navigateur.</Muted> : <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <Button title={stats.reminders ? 'Rappels activés' : 'Activer les rappels'} onPress={() => reminders(true)} disabled={busy} />
         <Button title="Désactiver les rappels" variant="ghost" onPress={() => reminders(false)} disabled={busy} />
-      </View>
+      </View>}
     </Card>}
     <Card>
       <Eyebrow>Mes données</Eyebrow>

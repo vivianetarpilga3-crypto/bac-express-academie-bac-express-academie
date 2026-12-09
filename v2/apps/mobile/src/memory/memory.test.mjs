@@ -31,6 +31,12 @@ const tangentId = Object.keys(s.memory.cards).find(id => s.memory.cards[id].topi
 assert.throws(() => reviewCard(s, { cardId: tangentId, rating: 'good', operationId: 'x', now: T0 }), /point d’arrêt/); n++;
 ok(memoryStats(s, T0).due === 4 && memoryStats(s, T0).byTopic.tangent.total === 2, 'stats: scoped due, full inventory');
 ok(dueCards({ ...s, lockedContext: undefined }, T0).length === 0, 'no confirmed context → nothing');
+{ // Progression must agree with AutoPilot: the daily limit caps what is shown as "à revoir".
+  const lim = updateMemorySettings(s, { dailyLimit: 1 });
+  const one = reviewCard(lim, { cardId: due[0].id, rating: 'good', operationId: 'lim', now: T0 });
+  const st = memoryStats(one, T0 + 1000);
+  ok(st.due === 0 && st.due === dueCards(one, T0 + 1000).length && st.backlog === 3, 'stats.due respects the daily limit; backlog stays visible');
+}
 const all = updateMemorySettings(s, { includeOtherChapters: true });
 ok(dueCards(all, T0).length === 6, 'explicit opt-in includes other chapters');
 assert.throws(() => updateMemorySettings(s, { foo: 1 })); n++;
@@ -49,7 +55,7 @@ const sus = suspendCard(s1, { cardId: due[1].id });
 assert.throws(() => reviewCard(sus, { cardId: due[1].id, rating: 'good', operationId: 'op-5', now: T0 }), /suspendue/); n++;
 ok(!dueCards(sus, T0).some(c => c.id === due[1].id), 'suspended card hidden');
 ok(suspendCard(sus, { cardId: due[1].id, suspended: false }).memory.cards[due[1].id].suspended === false, 'unsuspend');
-ok(memoryStats(s, T0).retentionEstimate === null && memoryStats(s1, T0 + 60000).retentionEstimate > 0, 'retention null until a review');
+ok(memoryStats(s, T0).retentionEstimate === null && memoryStats(s1, T0 + 60000).retentionEstimate === null && memoryStats(s1, T0 + 60000).retentionSample === 1, 'retention hidden until 5 reviewed cards (no "100 %" after one review)');
 
 // Reviews never touch mastery evidence.
 assert.deepEqual(evidence(s1), proof); n++;
@@ -111,7 +117,13 @@ const powerCards = Object.values(sim.memory.cards).filter(c => c.topic === 'powe
 ok(powerCards.every(c => c.fsrs.reps >= 2 && c.fsrs.stability > 1), 'every in-scope card practised and stabilised');
 ok(Object.values(sim.memory.cards).filter(c => c.topic === 'tangent').every(c => c.fsrs.reps === 0), 'other chapter never reviewed');
 ok(powerCards.every(c => c.fsrs.due > T0 + 29 * DAY), 'schedule pushed forward');
-ok(st.retentionEstimate > 0.5 && st.retentionEstimate <= 1, 'retention estimate ' + st.retentionEstimate.toFixed(3));
+ok(st.retentionSample === powerCards.length && (powerCards.length >= 5 || st.retentionEstimate === null), 'retention hidden below 5 reviewed cards');
+{ // From 5 reviewed cards the FSRS estimate is shown, and stays a probability.
+  let w = updateMemorySettings(sim, { includeOtherChapters: true, dailyLimit: 500 }); let c = T0 + 31 * DAY, i = 0;
+  for (; i < 20; i++) { const d = dueCards(w, c).filter(x => w.memory.cards[x.id].fsrs.reps === 0); if (!d.length) break; w = reviewCard(w, { cardId: d[0].id, rating: 'good', operationId: 'w' + i, now: c }); c += 60000; }
+  const sw = memoryStats(w, c + DAY);
+  ok(sw.retentionSample >= 5 && sw.retentionEstimate > 0.5 && sw.retentionEstimate <= 1, 'retention estimate ' + sw.retentionEstimate?.toFixed(3) + ' on ' + sw.retentionSample + ' cards');
+}
 const ordered = sim.memory.reviews.map(r => r.at); ok(ordered.every((a, i) => !i || a >= ordered[i - 1]), 'chronological log');
 assert.deepEqual(evidence(sim), proof); n++;
 { // review 2026-12-09 (M1): spaced first review, quiet window before the delayed proof, rule card = studied

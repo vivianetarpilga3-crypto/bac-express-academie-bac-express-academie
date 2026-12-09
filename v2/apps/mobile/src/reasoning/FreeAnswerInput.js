@@ -33,6 +33,7 @@ export default function FreeAnswerInput({ expected, kind = 'polynomial', variabl
   function validate() {
     if (disabled) return;
     const r = checkFreeAnswer(text, expected, { kind, variable, context });
+    setSettled(text); // the « Je lis : … » line must match what was just validated
     setResult(r);
     haptic(r.status === 'correct' ? 'success' : r.status === 'incorrect' ? 'error' : 'light');
     announce(TITLE[r.status] + '. ' + r.feedback);

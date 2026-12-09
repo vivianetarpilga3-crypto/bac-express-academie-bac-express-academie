@@ -2,7 +2,7 @@
 // quiet window before the delayed check, daily cap.
 import { scopedTopics, confirmContext } from './chapter-lock.mjs';
 import { PHYSICS_TOPICS } from '../physics-engine/topics.mjs';
-import { MAX_TRANSFERS_PER_DAY, QUIET_BEFORE_REVIEW } from './transfer.mjs';
+import { MAX_TRANSFERS_PER_DAY, QUIET_BEFORE_REVIEW } from './transfer-policy.mjs';
 const DAY = 86400000;
 
 export function physicsBlocker(state, topic, now) {

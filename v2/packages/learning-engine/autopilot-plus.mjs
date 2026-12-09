@@ -5,7 +5,7 @@
 // Pure and deterministic; external signals (due flashcards, resume point) are injected.
 import { chapterAction } from './chapter-autopilot.mjs';
 import { lookup, scopedTopics } from './chapter-lock.mjs';
-import { transferBlocker } from './transfer.mjs';
+import { transferBlocker } from './transfer-policy.mjs';
 import { physicsBlocker } from './physics-blocker.mjs';
 
 const DAY = 86400000;
@@ -43,7 +43,10 @@ export function nextBestAction(state, now, { stressZero = false, dueCards = 0, r
     candidates.push({ kind: 'transfer', topic, minutes: 5, reason: `Une variante inédite sur « ${point} » pour vérifier que la méthode tient hors de l’exemple.` });
   }
   const lastStudy = state.lastStudyAt?.[topic];
-  if (!Number.isFinite(lastStudy) || now - lastStudy > 3 * DAY) {
+  // Reading the course within 24 h of a delayed check makes that check "aidée" (reviewAssisted):
+  // never suggest it when a proof is due or arrives within a day, or the student loses the proof.
+  const proofSoon = candidates.some(c => c.kind === 'proof') || (Number.isFinite(base.dueAt) && base.dueAt - now <= DAY);
+  if (!proofSoon && (!Number.isFinite(lastStudy) || now - lastStudy > 3 * DAY)) {
     candidates.push({ kind: 'study', topic, minutes: 5, reason: `Relis l’essentiel de « ${point} » : cours d’abord, avant de t’entraîner.` });
   }
   if (!candidates.length) {

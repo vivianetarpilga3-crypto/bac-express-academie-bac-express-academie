@@ -6,7 +6,11 @@
 import { scopedTopics, lookup } from '../../../../packages/learning-engine/chapter-lock.mjs';
 import { isValidCard, isDue, rate, retrievability, RATINGS, DAY } from './scheduler.mjs';
 import { deriveCards } from './cards.mjs';
-import { QUIET_BEFORE_REVIEW } from '../../../../packages/learning-engine/transfer.mjs';
+// Re-exported so lazy screens receive one module from App instead of importing it themselves:
+// a module imported by two async chunks lands in Metro's __common chunk, loaded at first render.
+export { previewIntervals, formatInterval } from './scheduler.mjs';
+export { fsrsShadow } from '../fsrs-shadow.mjs';
+import { QUIET_BEFORE_REVIEW } from '../../../../packages/learning-engine/transfer-policy.mjs';
 
 /** True when a delayed proof on this topic is due or close: cards on it wait (no last-minute cramming). */
 export function proofQuiet(state, topic, now) {
@@ -159,24 +163,30 @@ export function dueCountAt(state, at) {
   return Math.min(n, memory.settings.dailyLimit);
 }
 
+export const MIN_RETENTION_SAMPLE = 5;
 export function memoryStats(state, now) {
   if (!Number.isFinite(now)) throw new Error('Date invalide');
   const memory = memoryOf(state), scope = reviewScope(state, memory), cards = Object.values(memory.cards);
   const byTopic = {}, rs = [];
-  let due = 0;
+  let backlog = 0;
   for (const c of cards) {
     const t = byTopic[c.topic] || (byTopic[c.topic] = { total: 0, due: 0, reviewed: 0, suspended: 0 });
     t.total++;
     if (c.suspended) { t.suspended++; continue; }
     if (c.fsrs.reps > 0) t.reviewed++;
-    if (isDue(c.fsrs, now)) { t.due++; if (inScope(scope, c.topic)) due++; }
+    if (isDue(c.fsrs, now)) { t.due++; if (inScope(scope, c.topic)) backlog++; }
     const r = retrievability(c.fsrs, now);
     if (r !== null) rs.push(r);
   }
+  // `due` is what the student can actually review now (daily limit, quiet window before a
+  // proof); `backlog` counts every due card of the scope. A retention figure from one or two
+  // fresh reviews reads as "100 %": it is only shown from MIN_RETENTION_SAMPLE reviewed cards.
+  const due = dueCards(state, now).length;
   return {
-    total: cards.length, suspended: cards.filter(c => c.suspended).length, due,
+    total: cards.length, suspended: cards.filter(c => c.suspended).length, due, backlog,
     reviewedToday: reviewedSince(memory, now).length,
-    retentionEstimate: rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null,
+    retentionSample: rs.length,
+    retentionEstimate: rs.length >= MIN_RETENTION_SAMPLE ? rs.reduce((a, b) => a + b, 0) / rs.length : null,
     scope, byTopic,
   };
 }

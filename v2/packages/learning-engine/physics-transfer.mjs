@@ -4,7 +4,7 @@
 // counted as a proof of mastery.
 import { physicsBlocker } from './physics-blocker.mjs';
 import { generatePhysics, diagnosePhysics } from '../physics-engine/generator.mjs';
-import { MAX_TRANSFER_HISTORY } from './transfer.mjs';
+import { MAX_TRANSFER_HISTORY } from './transfer-policy.mjs';
 const MAX_ANSWER = 80;
 
 export { physicsBlocker };
@@ -14,6 +14,13 @@ export function nextPhysicsTransfer(state, topic, seed, now) {
   if (b) throw new Error(b);
   const exclude = (state.physicsTransfers || []).filter(t => t.topic === topic).map(t => t.prompt);
   return generatePhysics(topic, seed >>> 0, { exclude });
+}
+
+/** Exact resume: the same item, regenerated from its seed, only while practice is allowed. */
+export function physicsItemFromSeed(state, topic, seed, now) {
+  const b = physicsBlocker(state, topic, now);
+  if (b) throw new Error(b);
+  return generatePhysics(topic, seed >>> 0);
 }
 
 export function recordPhysicsTransfer(state, { topic, seed, answer, assisted = false, operationId, now }) {

@@ -3,13 +3,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Card, Button, Eyebrow, Title, Body, Muted, Notice, Meter, haptic, announce, useTheme } from '../design/components.js';
-import { dueCards, memoryStats, nextReminderAt } from './memory.mjs';
-import { previewIntervals, formatInterval } from './scheduler.mjs';
 
 const CHOICES = [['again', 'Encore'], ['hard', 'Difficile'], ['good', 'Bien'], ['easy', 'Facile']];
 const when = at => new Date(at).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
-export default function ReviewPanel({ data, now, onReview, busy = false }) {
+// `M` is the memory module (memory.mjs), loaded once by App.
+export default function ReviewPanel({ M, data, now, onReview, busy = false }) {
+  const { dueCards, memoryStats, nextReminderAt, previewIntervals, formatInterval } = M;
   const { t } = useTheme();
   const [revealed, setRevealed] = useState(false);
   const [pending, setPending] = useState(null);

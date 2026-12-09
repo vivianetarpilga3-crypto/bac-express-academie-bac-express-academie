@@ -36,6 +36,11 @@ ok(nextBestAction(s, now, { stressZero: true }).kind !== 'transfer', 'stress zer
 // Quiet window before the delayed proof: no transfer.
 const due = s.repairs.power.dueAt;
 ok(nextBestAction(s, due - QUIET_BEFORE_REVIEW + 1).kind !== 'transfer', 'no transfer right before review');
+// Reading the course right before a delayed proof would make it "aidée": never suggested then.
+for (const t of [due + 1, due - 3600000, due - 20 * 3600000]) {
+  const x = nextBestAction(s, t);
+  ok(x.kind !== 'study' && !x.alternatives.some(y => y.kind === 'study'), 'no study suggestion when proof is due or within 24 h');
+}
 // Delayed proof outranks everything but resume.
 a = nextBestAction(s, due + 1, { dueCards: 3 });
 ok(a.kind === 'proof' && a.action.kind === 'review', 'delayed proof first when due');

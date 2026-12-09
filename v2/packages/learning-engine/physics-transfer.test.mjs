@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { initial } from './guided-rescue.mjs';
 import { lookup, confirmContext } from './chapter-lock.mjs';
-import { physicsBlocker, nextPhysicsTransfer, recordPhysicsTransfer } from './physics-transfer.mjs';
+import { physicsBlocker, nextPhysicsTransfer, recordPhysicsTransfer, physicsItemFromSeed } from './physics-transfer.mjs';
+import { setResume, getResume } from './resume.mjs';
 import { MAX_TRANSFERS_PER_DAY, QUIET_BEFORE_REVIEW } from './transfer.mjs';
 import { masteryAudit } from './learning-loop.mjs';
 const ctx = id => { const t = lookup(id); return confirmContext({ topic: t.id, subject: t.subject, chapter: t.chapter, point: t.point, session: 2027, confirmed: true, method: 'selection' }); };
@@ -28,4 +29,14 @@ const next = nextPhysicsTransfer(noUnit.state, 'velocity', 42, now);
 assert.notEqual(next.prompt, item.prompt, 'no repetition');
 let c = s; for (let i = 0; i < MAX_TRANSFERS_PER_DAY; i++) c = recordPhysicsTransfer(c, { topic: 'velocity', seed: 100 + i, answer: '1 m/s', operationId: 'c' + i, now }).state;
 assert.match(physicsBlocker(c, 'velocity', now + 5), /délai/);
+// Exact resume: the interrupted problem comes back identical, from its seed alone.
+const withResume = setResume(s, { kind: 'physics', topic: 'velocity', payload: { seed: next.seed }, now });
+const rp = getResume(withResume, now + 60000);
+assert.equal(rp.kind, 'physics');
+assert.deepEqual(physicsItemFromSeed(withResume, 'velocity', rp.payload.seed, now + 60000), next, 'same item after reload');
+assert.equal(getResume(withResume, now + 86400000), null, 'not resumed once the proof is due');
+assert.equal(getResume({ ...withResume, contextRevision: 2 }, now + 1), null, 'not resumed after a course change');
+assert.equal(getResume({ ...withResume, resume: { ...withResume.resume, payload: { seed: -1 } } }, now + 1), null, 'bad seed refused');
+assert.throws(() => setResume(s, { kind: 'physics', topic: 'velocity', payload: { seed: 1.5 }, now }), /invalide/);
+assert.throws(() => physicsItemFromSeed(withResume, 'velocity', next.seed, now + 86400000), /prête/);
 console.log('physics transfer: course first, stop point, quiet window, recompute, no proof, cap: ok');

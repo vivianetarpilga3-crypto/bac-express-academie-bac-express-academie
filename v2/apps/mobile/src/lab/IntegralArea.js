@@ -28,10 +28,13 @@ export default function IntegralArea({ free = false }) {
   const vp = useMemo(() => { const y = fitY(f, xMin, xMax); return makeViewport({ xMin, xMax, yMin: Math.min(y.yMin, -0.5), yMax: Math.max(y.yMax, 0.5), width, height, padding: 4 }); }, [f, xMin, xMax, width, height]);
   const lo = snap(xMin, TENTH), hi = snap(xMax, TENTH);
   const fit = r => (cmp(r, lo) < 0 ? lo : cmp(r, hi) > 0 ? hi : r);
+  // Bounds stay ordered (a ≤ b): a reversed integral is negative, which contradicts the
+  // "aire sous la courbe" reading of this object (QA review, Phase II).
+  const setLo = v => setA(cmp(v, b) > 0 ? b : v), setHi = v => setB(cmp(v, a) < 0 ? a : v);
   const which = React.useRef('b');
   const drag = useDrag({
     onStart: p => { const x = toWorld(vp, p.x, p.y).x; which.current = Math.abs(x - toFloat(a)) <= Math.abs(x - toFloat(b)) ? 'a' : 'b'; },
-    onMove: p => { const v = fit(snap(clamp(toWorld(vp, p.x, p.y).x, xMin, xMax), TENTH)); (which.current === 'a' ? setA : setB)(v); },
+    onMove: p => { const v = fit(snap(clamp(toWorld(vp, p.x, p.y).x, xMin, xMax), TENTH)); (which.current === 'a' ? setLo : setHi)(v); },
   });
 
   const I = integral(f, a, b), A = toFloat(a), B = toFloat(b);
@@ -73,8 +76,8 @@ export default function IntegralArea({ free = false }) {
       </Figure>
     </View>
     <View style={{ gap: SPACE.s }}>
-      <StepControl label="Borne a" valueText={fmtRat(a)} onDec={() => setA(fit(R.sub(a, HALF)))} onInc={() => setA(fit(R.add(a, HALF)))} decDisabled={cmp(a, lo) <= 0} incDisabled={cmp(a, hi) >= 0} />
-      <StepControl label="Borne b" valueText={fmtRat(b)} onDec={() => setB(fit(R.sub(b, HALF)))} onInc={() => setB(fit(R.add(b, HALF)))} decDisabled={cmp(b, lo) <= 0} incDisabled={cmp(b, hi) >= 0} />
+      <StepControl label="Borne a" valueText={fmtRat(a)} onDec={() => setLo(fit(R.sub(a, HALF)))} onInc={() => setLo(fit(R.add(a, HALF)))} decDisabled={cmp(a, lo) <= 0} incDisabled={cmp(a, b) >= 0} />
+      <StepControl label="Borne b" valueText={fmtRat(b)} onDec={() => setHi(fit(R.sub(b, HALF)))} onInc={() => setHi(fit(R.add(b, HALF)))} decDisabled={cmp(b, a) <= 0} incDisabled={cmp(b, hi) >= 0} />
       <StepControl label="Rectangles" valueText={String(n)} onDec={() => setN(Math.max(1, n / 2))} onInc={() => setN(Math.min(128, n * 2))} decDisabled={n <= 1} incDisabled={n >= 128} />
       <Choice label="Méthode des rectangles" value={method} onChange={setMethod} options={METHODS} />
     </View>

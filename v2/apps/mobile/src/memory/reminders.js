@@ -3,7 +3,8 @@
 // The notification text carries no personal data beyond the number of cards to review.
 // Every error is caught: a reminder failure must never break the learning flow.
 import { Platform } from 'react-native';
-import { nextReminderAt, dueCountAt } from './memory.mjs';
+// memory.mjs is imported on demand: App loads it dynamically too, so a static import here
+// would move it into Metro's __common chunk (web first render).
 
 export const REMINDER_ID = 'bac-express-memory-review';
 const QUIET_START = 21, QUIET_END = 8, EVENING = 17; // no reminders at night for minors
@@ -46,6 +47,7 @@ export async function cancelReminder() {
  */
 export async function scheduleReviewReminder(state, now = Date.now()) {
   try {
+    const { nextReminderAt, dueCountAt } = await import('./memory.mjs');
     const N = await load();
     if (!N) return { scheduled: false, reason: 'unsupported' };
     await N.cancelScheduledNotificationAsync(REMINDER_ID).catch(() => {});

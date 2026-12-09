@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { probe, validateConfig, markdown } from './probe.mjs';
 import { analyse, runsPerMonth, measuredMinutes } from './cost-guard.mjs';
-import { largestBundle } from './bundle-budget.mjs';
+import { largestBundle, firstRenderJs } from './bundle-budget.mjs';
 import { scanText, scanFiles, loadAllowlist, trackedFiles, RULES } from './secrets-scan.mjs';
 import { checkDeps, satisfies, findNestedReactNative } from './deps-check.mjs';
 import { execFileSync } from 'node:child_process';
@@ -118,4 +118,11 @@ ok(findNestedReactNative(nm).length === 1, 'nested react-native found on disk (s
 // bundle budget
 const d = mkdtempSync(join(tmpdir(), 'bud-')); mkdirSync(join(d, 'web', 'js'), { recursive: true }); writeFileSync(join(d, 'web', 'js', 'a.js'), 'x'.repeat(1234)); writeFileSync(join(d, 'web', 'b.js'), 'x'.repeat(10));
 ok(largestBundle(join(d, 'web')) === 1234, 'largest bundle measured');
+writeFileSync(join(d, 'web', 'index.html'), '<script src="/js/a.js" defer></script><script src="/b.js?v=1" defer></script><script>inline()</script>');
+ok(firstRenderJs(join(d, 'web')) === 1244, 'first render sums every script index.html loads');
+writeFileSync(join(d, 'web', 'index.html'), '<script src="https://cdn.example.com/x.js"></script>');
+assert.throws(() => firstRenderJs(join(d, 'web')), /externe/); n++;
+writeFileSync(join(d, 'web', 'index.html'), '<script src="/missing.js"></script>');
+assert.throws(() => firstRenderJs(join(d, 'web')), /introuvable/); n++;
+ok(firstRenderJs(join(d, 'none')) === null, 'no index.html: falls back to largest bundle');
 console.log(`${n} guardian self-test assertions passed`);

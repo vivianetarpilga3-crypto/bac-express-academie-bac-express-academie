@@ -7,14 +7,14 @@ import FreeAnswerInput from './reasoning/FreeAnswerInput';
 import StepsChecker from './reasoning/StepsChecker';
 import { specFromPrompt } from '../../../packages/math-engine/free-answer.mjs';
 import { Poly } from '../../../packages/math-engine/poly.mjs';
-import { physicsBlocker, nextPhysicsTransfer } from '../../../packages/learning-engine/physics-transfer.mjs';
+import { physicsBlocker, nextPhysicsTransfer, recordPhysicsTransfer, physicsItemFromSeed } from '../../../packages/learning-engine/physics-transfer.mjs';
 import { PHYSICS_TOPICS } from '../../../packages/physics-engine/topics.mjs';
 import { find } from '../../../packages/learning-engine/guided-rescue.mjs';
 import { lookup } from '../../../packages/learning-engine/chapter-lock.mjs';
-import { transferBlocker, nextTransfer, errorProfile } from '../../../packages/learning-engine/transfer.mjs';
+import { transferBlocker, nextTransfer, errorProfile, recordTransfer } from '../../../packages/learning-engine/transfer.mjs';
 import { diagnose, GENERATABLE } from '../../../packages/math-engine/generator.mjs';
 
-export default function RescueHome({ data, recommendation, onAutoPilot, onRecordTransfer, onRecordPhysics, onResumePoint, resumeItem, onGoToday, busy, disabled }) {
+export default function RescueHome({ data, recommendation, onAutoPilot, onRecordTransfer, onRecordPhysics, onResumePoint, resumeItem, onResumePhysics, resumePhysicsSeed = null, onGoToday, busy, disabled }) {
   const ctx = data.lockedContext;
   const topic = ctx?.topic;
   const [item, setItem] = useState(null);
@@ -26,6 +26,11 @@ export default function RescueHome({ data, recommendation, onAutoPilot, onRecord
   const [phys, setPhys] = useState(null), [physAnswer, setPhysAnswer] = useState(''), [physResult, setPhysResult] = useState(null), [physAssisted, setPhysAssisted] = useState(false);
   // Exact resume: an interrupted transfer comes back with the very same exercise.
   React.useEffect(() => { if (resumeItem && !item) { setItem(resumeItem); setSelected(null); setFree(null); } }, [resumeItem]);
+  // Same for physics: the interrupted problem is regenerated from its seed (still policy-checked).
+  React.useEffect(() => {
+    if (resumePhysicsSeed === null || phys || !ctx) return;
+    try { setPhys(physicsItemFromSeed(data, ctx.topic, resumePhysicsSeed, Date.now())); setPhysAnswer(''); setPhysResult(null); setPhysAssisted(false); } catch { /* no longer allowed: start fresh */ }
+  }, [resumePhysicsSeed]);
 
   if (!ctx) {
     return <>
@@ -55,23 +60,23 @@ export default function RescueHome({ data, recommendation, onAutoPilot, onRecord
   const answered = selected !== null || free !== null;
   async function freeResult(r) {
     if (answered || busy || !['correct', 'incorrect'].includes(r.status)) return;
-    const ok = await onRecordTransfer({ item, freeAnswer: r.input, assisted });
+    const ok = await onRecordTransfer({ record: recordTransfer, item, freeAnswer: r.input, assisted });
     if (ok) setFree({ correct: r.status === 'correct', diagnosis: r.diagnosis || null, possible: r.possibleErrors || [] });
   }
   const physTopic = ctx.subject === 'physics' && PHYSICS_TOPICS.includes(topic);
   const physBlock = physTopic ? physicsBlocker(data, topic, now) : null;
   function newPhys() {
-    try { setPhys(nextPhysicsTransfer(data, topic, (now ^ (data.version * 2654435761)) >>> 0, now)); setPhysAnswer(''); setPhysResult(null); setPhysAssisted(false); setNotice(''); }
+    try { const p = nextPhysicsTransfer(data, topic, (now ^ (data.version * 2654435761)) >>> 0, now); setPhys(p); onResumePhysics?.(p.topic, p.seed); setPhysAnswer(''); setPhysResult(null); setPhysAssisted(false); setNotice(''); }
     catch (e) { setNotice(e.message); }
   }
   async function answerPhys() {
     if (!phys || physResult || busy || !physAnswer.trim()) return;
-    const d = await onRecordPhysics({ topic, seed: phys.seed, answer: physAnswer.trim(), assisted: physAssisted });
+    const d = await onRecordPhysics({ record: recordPhysicsTransfer, topic, seed: phys.seed, answer: physAnswer.trim(), assisted: physAssisted });
     if (d) { setPhysResult(d); haptic(d.ok ? 'success' : 'error'); announce(d.ok ? 'Réponse juste. ' + phys.explanation : d.label + '. ' + d.repair); }
   }
   async function answer(i) {
     if (answered || busy) return;
-    const ok = await onRecordTransfer({ item, selected: i, assisted });
+    const ok = await onRecordTransfer({ record: recordTransfer, item, selected: i, assisted });
     if (ok) {
       setSelected(i); haptic(i === item.correct ? 'success' : 'error');
       const d = diagnose(item, i);

@@ -9,26 +9,9 @@ import { checkFreeAnswer, specFromPrompt } from '../math-engine/free-answer.mjs'
 import { scopedTopics } from './chapter-lock.mjs';
 import { find } from './guided-rescue.mjs';
 
-export const MAX_TRANSFERS_PER_DAY = 6;
-/** Data minimisation: only the most recent rows are kept on the device. */
-export const MAX_TRANSFER_HISTORY = 120;
+import { MAX_TRANSFERS_PER_DAY, MAX_TRANSFER_HISTORY, QUIET_BEFORE_REVIEW, transferBlocker, errorProfile } from './transfer-policy.mjs';
+export { MAX_TRANSFERS_PER_DAY, MAX_TRANSFER_HISTORY, QUIET_BEFORE_REVIEW, transferBlocker, errorProfile };
 const DAY = 86400000;
-/** No practice on a point in the hours before its delayed check: retention must be measured cold. */
-export const QUIET_BEFORE_REVIEW = 12 * 3600000;
-
-/** Why a transfer is (not) available for `topic`; null when allowed. */
-export function transferBlocker(state, topic, now) {
-  if (!GENERATABLE.includes(topic)) return 'Aucun générateur vérifié pour ce point.';
-  const ctx = state.lockedContext;
-  if (!ctx || ctx.subject !== 'maths' || !scopedTopics(ctx).includes(topic)) return 'Ce point dépasse ton point d’arrêt confirmé.';
-  const repair = state.repairs?.[topic];
-  if (!repair) return 'Termine d’abord la séance guidée de ce point.';
-  if (repair.state === 'review' && Number.isFinite(repair.dueAt) && now >= repair.dueAt - QUIET_BEFORE_REVIEW)
-    return now >= repair.dueAt ? 'Ta vérification différée est prête : fais-la d’abord, sans entraînement juste avant.' : 'Ta vérification différée approche : pas d’entraînement sur ce point d’ici là.';
-  const today = (state.transfers || []).filter(t => t.topic === topic && now - t.at < DAY).length;
-  if (today >= MAX_TRANSFERS_PER_DAY) return 'Assez de transferts pour aujourd’hui : la mémoire a besoin d’un délai.';
-  return null;
-}
 
 /** Next transfer item for `topic`, never repeating a prompt already seen or in the catalogue. */
 export function nextTransfer(state, topic, seed, now) {
@@ -69,16 +52,3 @@ export function recordTransfer(state, { item, selected, freeAnswer, assisted = f
 }
 
 /** Aggregated error profile for the confirmed scope (Learning Profile / Gap Radar input). */
-export function errorProfile(state) {
-  const scope = state.lockedContext ? scopedTopics(state.lockedContext) : [];
-  const rows = (state.transfers || []).filter(t => scope.includes(t.topic));
-  const counts = {};
-  for (const r of rows) if (r.misconception) counts[r.misconception] = (counts[r.misconception] || 0) + 1;
-  return {
-    attempts: rows.length,
-    correct: rows.filter(r => r.correct && !r.assisted).length,
-    assisted: rows.filter(r => r.assisted).length,
-    misconceptions: Object.entries(counts).sort((a, b) => b[1] - a[1])
-      .map(([id, count]) => ({ id, count, label: MISCONCEPTIONS[id]?.label || (id === 'unclassified' ? 'Erreur non classée' : id), repair: MISCONCEPTIONS[id]?.repair || (id === 'unclassified' ? 'Ta réponse ne correspond à aucune erreur type connue : reprends la règle étape par étape.' : '') })),
-  };
-}
