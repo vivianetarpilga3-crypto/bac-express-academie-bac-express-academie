@@ -68,3 +68,138 @@ n'est pas sur la branche par défaut.
 3. Memory Engine : passer FSRS du mode shadow au réel, cartes issues des erreurs.
 4. Réponse libre vérifiée (`equivalent`) dans Rescue ; transferts en physique.
 5. Export des données de l'élève ; découpage d'`App.js` en écrans.
+
+## Lot 2 — 2026-12-09 · Phase II « The Intelligence Expansion »
+
+Point de départ : `4c027c8`. Branches stables, `main` et services Render existants : non
+modifiés. Aucun déploiement, aucun build EAS, aucun appel d'IA externe. La préversion Render
+est confiée à ChatGPT (hors de cette session).
+
+### Commits
+| SHA | Contenu |
+|---|---|
+| `56d2a74` | Socle : lanceur de tests auto-découvert, dépendances partagées SDK 54 |
+| `529e71a` | AutoPilot+ (prochaine meilleure action motivée), points de reprise exacts, export et analyse des données |
+| `3d6ccbe` / `5b6c138` | Mémoire : FSRS en production (ts-fsrs 5.4.1), cartes issues des erreurs réelles, rappels locaux optionnels |
+| `24e141f` / `6331468` | Studio : une source → 9 supports avec provenance (aucun fournisseur d'IA branché) |
+| `c7baf4b` / `2756bfe` | Registre : 7 états de cycle de vie, preuves, validateur, recherche complémentaire |
+| `e2ffa12` / `013b416` | Réponse libre avec équivalence ; correction du raisonnement ligne à ligne |
+| `022868c` / `be383ba` | Moteur de physique : unités exactes, valeur + unité, transferts de cinématique audités |
+| `22f42a2` / `651a3b9` | Guardian : scan de secrets, hygiène des dépendances, coûts mesurés |
+| `50d0660` / `0d270f0` | Laboratoire : 11 objets manipulables exacts (maths et physique-chimie) |
+| `5877f48` / `3deb7b9` | Design : typographie de marque, mouvement, bento, éclair de preuve |
+| `3c8fe14` | Intégration dans l'application (4 espaces), découpage web `React.lazy` |
+| `f4f4f73`, `5e4b848`, `3de845e` | `.gitignore`, postcss 8.5.34 (vulnérabilités élevées 3 → 2), `verify.sh` complet |
+| `ccd4464`, `9f69130`, `f55a14d` | Corrections des trois revues (voir `reviews/2026-12-09-phase2-revues.md`) |
+| `8ec7f3a` | Registre requalifié sur preuves |
+
+### Sous-agents réellement lancés
+Huit agents de développement en parallèle (mémoire, physique, raisonnement, studio, labo,
+design, guardian, recherche), chacun dans son propre worktree et sur sa propre branche
+`infinity/p2-*`, puis fusionnés après relecture. Ensuite trois agents de revue en lecture
+seule : pédagogie et maths, sécurité et accessibilité, QA et performance. Chacun a livré
+du code, des tests ou un rapport vérifiable. Les autres définitions n'ont pas été lancées.
+
+### Résultats exécutés (commit `f55a14d`)
+- `npm test` : **45/45 suites vertes**. Principaux volumes : physique 1 046 + 344 + 60
+  assertions, laboratoire environ 1 650 (plus 117 d'interface), Studio 869, réponse libre
+  135 cas, raisonnement 101, mémoire 83 (30 jours simulés).
+- `guardian/selftest.mjs` : 68 assertions vertes.
+- `scripts/qa/e2e-journey.cjs` (Chromium) : vert. Il couvre le point d'arrêt, la séance
+  guidée, le transfert, la reprise, les données, l'export, le Studio, le laboratoire et
+  AutoPilot.
+- La revue QA a joué 8 scénarios Playwright supplémentaires, en sombre et en clair, à 390 et
+  360 px : aucune erreur console.
+- CI GitHub : verte sur `9f69130` (2 min 25 s) et sur les commits précédents.
+- **Budgets (mesure corrigée)**. Le premier rendu web est maintenant mesuré comme la somme
+  des scripts que charge `index.html` : **548 kB** sur un budget de 600 (référence `f12b565` :
+  505 kB). L'ancienne mesure (plus gros fichier seul) affichait 573 kB alors que 642 kB
+  étaient réellement chargés.
+  - Total web : 1 021 kB sur 1 150.
+  - Android : 2 941 kB ; iOS : 2 930 kB, sur un budget de 3,2 Mo.
+  - Décision du lot : le budget natif passe de 2,4 à 3,2 Mo, car Metro ne découpe pas les
+    bundles natifs et les nouveaux moteurs y sont embarqués.
+- Captures réelles : `infinity/captures/lot2/`. Il y en a 18, soit 9 écrans × sombre et
+  clair, en 390 × 844 @2x, prises sur l'export web : Aujourd'hui avec AutoPilot, carte de
+  mémoire, réponse libre, raisonnement, support du Studio, laboratoire, Progression,
+  « Mes données », transfert de physique.
+
+### Registre (`infinity/parite.csv`, 320 lignes)
+| État | Nombre |
+|---|---|
+| Recensée | 5 |
+| Documentée | 219 |
+| En développement | 32 |
+| Implémentée | 8 |
+| Testée | 56 (25 au lot 1) |
+| Déployée | 0 |
+| Validée sur appareil réel | 0 |
+
+Les critères partiellement remplis restent sous « Testée » :
+- rappels jamais exécutés sur un appareil ;
+- export sans réimport ;
+- reprise exacte pour 3 types de séance sur 4 ;
+- AutoPilot sans date du bac.
+
+Restrictions réseau : les sites concurrents, web.archive.org, Wikipédia et les boutiques
+d'applications sont bloqués (proxy 403). Le détail est dans `infinity/research/NETWORK.md`.
+
+### Vulnérabilités : stratégie, pas acceptation (`reviews/security-2026-12-phase2.md`)
+- Situation passée de 3 à **2 élevées** :
+  - postcss corrigé par override, sans effet sur les bundles (vérifié) ;
+  - `tar` et `image-size` restent : ce sont des outils de build d'Expo, avec 0 module dans les bundles élèves.
+- Overrides `tar` 8 et `image-size` 2 testés et **rejetés** : ils cassent `expo prebuild` et l'import d'images par Metro (reproduit).
+- Résolution : lot dédié de montée vers **Expo SDK 58**, qui fait disparaître les trois paquets. Ce lot inclut RN 0.81.5 → 0.88.1 et demande une recette sur appareil. D'ici là, suivi de la PR amont expo/expo #54701.
+
+### CI « ~10 min » contre ~2 min mesurées
+Les 10 min du lot 1 étaient une estimation a priori. Elle supposait une installation froide
+et prenait la borne du garde-fou (somme des `timeout-minutes`). Les exécutions mesurées
+durent entre 1 min 54 s et 2 min 25 s :
+- cache npm (`npm ci` en environ 10 s) ;
+- tests en environ 1 s ;
+- 3 exports en environ 48 s ;
+- E2E avec installation de Chromium en environ 48 s.
+
+Le détail est dans `infinity/COSTS.md`.
+
+### Coûts
+Coût réel de ce lot : **0 €**.
+- Le dépôt est public : 0 minute facturable, vérifié sur les exécutions.
+- Borne haute planifiée : environ 874 min/mois pour un budget de 1 500.
+- Les tarifs d'un dépôt privé sont une hypothèse : la documentation de facturation est inaccessible depuis la session.
+- Aucun service payant n'est activé.
+- Fournisseur d'IA pour le Studio (podcast, vidéo, coach) : non branché, et rien n'est simulé. Son coût sera estimé avant toute activation, quand accès et budget seront décidés.
+
+### Note qualité (sur 100, justifiée)
+| Critère | Lot 1 | Lot 2 | Preuves / ce qui manque |
+|---|---|---|---|
+| Exactitude pédagogique | 18/25 | 21/25 | Environ 4 300 résultats recalculés indépendamment (0 erreur) ; calculs exacts (rationnels, unités SI) ; réserve des preuves protégée. Il manque une relecture d'enseignant, et 23 distracteurs restent ambigus. |
+| Fiabilité fonctionnelle | 14/20 | 16/20 | 45 suites, E2E étendu, 8 scénarios QA, CI verte. Aucun test sur appareil réel ; rappels natifs jamais exécutés. |
+| Expérience utilisateur | 10/15 | 11/15 | Action suivante motivée, reprise exacte, réponse libre, labo tactile. Aucun test avec des élèves. |
+| Direction artistique | 6/10 | 7,5/10 | Typographie de marque, mouvement, bento, visualisations du labo. Animations pédagogiques encore partielles. |
+| Performance | 7/10 | 8/10 | Premier rendu mesuré honnêtement (548 kB, +8,5 % pour environ deux fois plus de fonctions) ; mesures CPU ×4. Aucune mesure sur appareil. |
+| Sécurité et confidentialité | 7/10 | 8/10 | Export et effacement, opt-in, borne anti-gel, écran de secours. 2 vulnérabilités élevées d'outillage restent (stratégie SDK 58). |
+| Accessibilité | 3,5/5 | 3,5/5 | Contraste AA, cibles de 44 pt, annonces regroupées. Pas de VoiceOver ni de TalkBack ; mineurs ouverts. |
+| Maintenabilité | 3,5/5 | 4/5 | Moteurs purs séparés, politiques sans dépendance lourde, 45 suites. `App.js` reste dense. |
+| **Total** | **69** | **79/100** | Sous l'objectif de 80 : voir ci-dessous. |
+
+79 et non 80. Les points qui manquent ne se gagnent pas dans ce conteneur :
+- recette sur iPhone et Android, lecteur d'écran compris ;
+- relecture d'un enseignant ;
+- test avec des élèves.
+
+Gonfler une ligne pour franchir le seuil contredirait la règle « n'inventer ni note ni
+progression ».
+
+### Limitations
+- Rien n'est « Déployé » ni « Validé sur appareil réel ».
+- Les rappels, l'export par partage et la caméra natifs n'ont pas été exécutés.
+- Le Studio ne produit ni audio ni vidéo : script seulement, avec la mention.
+- Les supports qui exigeraient une IA sont affichés comme indisponibles.
+
+### Prochaine étape proposée (vers 98)
+1. Préversion Render (ChatGPT), puis recette sur appareil iOS et Android : rappels, export, VoiceOver et TalkBack. Elle permettrait de passer des lignes à « Validée sur appareil réel ».
+2. Lot Expo SDK 58 : supprime les 2 vulnérabilités élevées ; recette sur appareil obligatoire.
+3. Relecture par un enseignant des items et des cours (exactitude, formulations ouvertes).
+4. Reprise exacte de la vérification différée et des cartes ; AutoPilot avec date du bac et retour après 3 jours.
+5. Corriger les mineurs ouverts ; découper `App.js` en écrans.
